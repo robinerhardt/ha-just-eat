@@ -1,50 +1,68 @@
 # Lieferando for Home Assistant
 
-Unofficial, read-only order tracking for Lieferando in Germany. Experimental first version. No affiliation with Lieferando or Just Eat Takeaway.
+[![Tests](https://github.com/robinerhardt/ha-lieferando/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/tests.yml)
+[![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![Version](https://img.shields.io/badge/version-0.1.0-orange)](https://github.com/robinerhardt/ha-lieferando)
 
-## Features
+Track your Lieferando orders directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
 
-- Current order status, restaurant, estimated arrival and minutes remaining
-- Active order and delay binary sensors, active order count
-- Automatic OAuth token renewal and reauthentication if credentials expire
-- Native Home Assistant configuration flow and German/English entity names
-- Cloud polling every five minutes when idle and every 30 seconds during an active order
-- No separate container or Home Assistant access token required
+- Native Home Assistant integration with German and English entity names
+- Automatic token refresh and reauthentication when required
+- Updates every 5 minutes when idle and every 30 seconds during an active order
+- No additional server or container required
 
-## Install (custom integration)
+## Installation
 
-1. In Home Assistant's Marketplace or HACS, add `https://github.com/robinerhardt/ha-lieferando` as a custom integration repository and install Lieferando. Alternatively, copy `custom_components/lieferando` to your Home Assistant `config/custom_components/` directory.
+<!-- ha-marketplace:exclude-start -->
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-lieferando&category=integration)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-lieferando&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
+1. Add this repository as a custom integration and install **Lieferando**.
 2. Restart Home Assistant.
-3. Go to Settings → Devices & services → Add integration → Lieferando.
-4. Enter a refresh token from your own Lieferando session (see below).
+3. Add the integration using the button below and enter your refresh token.
 
-## One-time login
+[![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lieferando)
 
-Lieferando uses an interactive email-code login with a CAPTCHA. This project uses the normal browser login without trying to bypass those checks. For this initial version, a one-time manual refresh token is required:
+<details>
+<summary>Manual installation</summary>
 
-1. Open Lieferando.de in Chrome. Open DevTools → Network and enable **Preserve log**.
-2. Sign in normally with your own email address. Complete all challenges on Lieferando itself.
-3. Find the successful `POST https://auth.lieferando.de/connect/token` request and look at the Response tab. Copy only the `refresh_token` value directly into the Home Assistant form. Do not copy it into chat, GitHub, a HAR upload, logs, or public screenshots.
-4. Save the integration. A successful authorization should establish the account connection and automatically persist subsequent rotated refresh tokens.
+Copy `custom_components/lieferando` to your Home Assistant `config/custom_components/` directory, restart Home Assistant and add the integration.
 
-The refresh token is a sensitive account credential. Home Assistant stores it in its configuration entries, including backups; restrict access accordingly. The integration does not need your email, password, login code or cookies. Logging out of or modifying the originating browser session may invalidate the token; if it does, repeat the normal login and reauthenticate in Home Assistant.
+</details>
+
+## Authentication
+
+Lieferando uses email-code authentication and CAPTCHA. For now, you need to obtain a refresh token from your own browser session once.
+
+1. Open [lieferando.de](https://www.lieferando.de/) in Chrome.
+2. Open DevTools → **Network**, enable **Preserve log** and sign in normally.
+3. Find the successful POST request to `https://auth.lieferando.de/connect/token`.
+4. In the **Response** tab, copy the `refresh_token` value directly into Home Assistant.
+
+Home Assistant automatically renews the access token and saves any rotated refresh token. You do not need to keep your browser open. Restarting Home Assistant or being offline for more than an hour does not normally require another login. If Lieferando revokes or expires the refresh token, Home Assistant will ask you to authenticate again.
+
+> [!IMPORTANT]
+> Keep the refresh token private. Never share it in issues, screenshots, HAR files or chat. Home Assistant stores it in its configuration entries and backups. Signing out of the original browser session may invalidate it.
 
 ## Entities
 
-| Entity | Purpose |
+| Entity | Description |
 | --- | --- |
-| Order status | Provider status for the current active order; `idle` otherwise |
-| Restaurant | Current active order's restaurant |
-| Estimated arrival | Timestamp supplied by Lieferando, if available |
-| Minutes remaining | Rounded-up minutes until that timestamp |
-| Active orders | Number of active orders in the returned collection |
-| Order active | At least one active order |
-| Order delayed | At least one active order marked delayed |
+| Order active | Whether an order is active |
+| Active orders | Number of active orders |
+| Order status | Current provider status or `idle` |
+| Restaurant | Restaurant of the active order |
+| Estimated arrival | Expected delivery time |
+| Minutes remaining | Minutes until estimated arrival |
+| Order delayed | Whether an active order is delayed |
 
-For multiple active orders, the status, restaurant and ETA represent the one with the earliest known ETA. Completed orders are not exposed; after an active delivery disappears from the returned list the integration switches to idle. Status values reflect the provider's raw status names and can be used in automations. Use the actual entity IDs found in your installation.
+For multiple active orders, restaurant, status and ETA refer to the order with the earliest known ETA.
 
-## Development status
+## Status
 
-The German consumer order endpoint and browser login were observed returning HTTP 200. The OAuth discovery document advertises refresh-token support, but token renewal outside the browser and the end-to-end Home Assistant setup still need live validation. No active order was available during API discovery, so live ETA and status transitions remain unverified. Only the recent order collection is currently read; pagination and courier GPS tracking are not implemented. See [API research](docs/api-research.md).
+Experimental, unofficial and read-only. Currently supports Lieferando in Germany. Setup and the initial order request have been verified on a real Home Assistant installation. Live delivery transitions and long-term refresh token validity still need testing. Courier GPS tracking and pagination are not implemented.
 
-Run dependency-free models and API tests with `python -m unittest discover -s tests -v`. The integration itself requires Home Assistant.
+[Report an issue](https://github.com/robinerhardt/ha-lieferando/issues) · [API research](docs/api-research.md)
+
+Not affiliated with Lieferando or Just Eat Takeaway.
