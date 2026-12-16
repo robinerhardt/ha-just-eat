@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lieferando-Konto verbinden",
+        "description": "Melde dich normal bei Lieferando.de an und füge hier den Refresh-Token aus deinem Browser-Login ein. Eine Anleitung findest du in der Integrationsdokumentation. Teile diesen Token niemals mit anderen.",
+        "data": { "refresh_token": "Refresh-Token" }
+      },
+      "reauth_confirm": {
+        "title": "Lieferando erneut verbinden",
+        "description": "Melde dich erneut auf Lieferando.de an und ersetze den abgelaufenen Refresh-Token durch einen neuen.",
+        "data": { "refresh_token": "Refresh-Token" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Der Refresh-Token ist ungültig. Melde dich erneut bei Lieferando.de an.",
+      "cannot_connect": "Lieferando konnte nicht erreicht werden. Versuche es später erneut.",
+      "rate_limited": "Lieferando hat die Anfrage begrenzt. Versuche es später erneut."
+    },
+    "abort": {
+      "already_configured": "Lieferando ist bereits eingerichtet.",
+      "reauth_successful": "Lieferando wurde erneut verbunden."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": { "name": "Bestellstatus" },
+      "restaurant": { "name": "Restaurant" },
+      "arrival": { "name": "Voraussichtliche Ankunft" },
+      "minutes_remaining": { "name": "Verbleibende Minuten" },
+      "active_order_count": { "name": "Aktive Bestellungen" }
+    },
+    "binary_sensor": {
+      "active_order": { "name": "Bestellung aktiv" },
+      "delayed_order": { "name": "Bestellung verspätet" }
+    }
+  }
+}
