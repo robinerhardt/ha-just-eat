@@ -1,12 +1,20 @@
 {
   "domain": "lieferando",
   "name": "Lieferando",
-  "codeowners": ["@robinerhardt"],
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
+  "codeowners": [
+    "@robinerhardt"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/robinerhardt/ha-lieferando",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/robinerhardt/ha-lieferando/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

@@ -1,8 +1,16 @@
+<!-- ha-marketplace:exclude-start -->
+
+<p align="center"><img src="custom_components/lieferando/brand/icon.png" alt="Lieferando" width="72"></p>
+
+<!-- ha-marketplace:exclude-end -->
+
 # Lieferando for Home Assistant
 
 [![Tests](https://github.com/robinerhardt/ha-lieferando/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/tests.yml)
-[![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![Version](https://img.shields.io/badge/version-0.1.0-orange)](https://github.com/robinerhardt/ha-lieferando)
+[![Home Assistant 2026.11+](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![Hassfest](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hassfest.yaml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hassfest.yaml)
+[![HACS](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hacs.yaml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hacs.yaml)
+[![Version](https://img.shields.io/badge/version-0.1.1-orange)](https://github.com/robinerhardt/ha-lieferando)
 
 Track your Lieferando orders directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
 
@@ -11,15 +19,16 @@ Track your Lieferando orders directly in Home Assistant. See order status, deliv
 - Updates every 5 minutes when idle and every 30 seconds during an active order
 - No additional server or container required
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
-<!-- ha-marketplace:exclude-start -->
+[![Marketplace custom repository](https://img.shields.io/badge/Marketplace-Custom%20repository-blue)](#installation)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-lieferando&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-lieferando&category=integration)
-<!-- ha-marketplace:exclude-end -->
 
 1. Add this repository as a custom integration and install **Lieferando**.
-2. Restart Home Assistant.
+2. Restart Home Assistant if prompted.
 3. Add the integration using the button below and enter your refresh token.
 
 [![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lieferando)
@@ -30,6 +39,8 @@ Track your Lieferando orders directly in Home Assistant. See order status, deliv
 Copy `custom_components/lieferando` to your Home Assistant `config/custom_components/` directory, restart Home Assistant and add the integration.
 
 </details>
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Authentication
 
@@ -61,8 +72,8 @@ For multiple active orders, restaurant, status and ETA refer to the order with t
 
 ## Status
 
-Experimental, unofficial and read-only. Currently supports Lieferando in Germany. Setup and the initial order request have been verified on a real Home Assistant installation. Live delivery transitions and long-term refresh token validity still need testing. Courier GPS tracking and pagination are not implemented.
+**Requires Home Assistant 2026.11 or newer.** Experimental, unofficial and read-only. Currently supports Lieferando in Germany. Setup and the initial order request have been verified on a real Home Assistant installation. Live delivery transitions and long-term refresh token validity still need testing. Courier GPS tracking and pagination are not implemented.
 
 [Report an issue](https://github.com/robinerhardt/ha-lieferando/issues) · [API research](docs/api-research.md)
 
-Not affiliated with Lieferando or Just Eat Takeaway.
+Not affiliated with Lieferando or Just Eat Takeaway. Brand images are derived from the [Lieferando press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remain the property of their respective owner.
