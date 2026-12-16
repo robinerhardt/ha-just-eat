@@ -1,6 +1,6 @@
 <!-- ha-marketplace:exclude-start -->
 
-<p align="center"><img src="custom_components/just_eat/brand/icon.png" alt="Just Eat Takeaway icon" width="72"></p>
+<p align="center"><img src="custom_components/just_eat/brand/logo.png" alt="Just Eat" width="300"></p>
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -86,4 +86,4 @@ For multiple active orders, restaurant, status and ETA refer to the order with t
 
 [Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
 
-The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. The shared house icon is derived from the [German brand press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remains the property of its respective owner; it is not licensed under the project's software license.
+The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. Brand artwork is derived from the [Just Eat press kit](https://newsroom.justeattakeaway.com/en-GB/assets/227914/) and the [German brand press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/). It remains the property of its respective owner and is not licensed under the project's software license.
