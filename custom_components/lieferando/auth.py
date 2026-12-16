@@ -1,4 +1,4 @@
-"""OAuth token refresh for an already authenticated Lieferando account."""
+"""OAuth token refresh for an already authenticated regional account."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ import time
 from typing import Any, TYPE_CHECKING
 
 from .api import AuthenticationError, LieferandoError, RateLimitedError, retry_after
+from .const import DEFAULT_COUNTRY, get_market
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
 
-TOKEN_URL = "https://auth.lieferando.de/connect/token"
 CLIENT_ID = "consumer_web_je"
 TOKEN_REFRESH_MARGIN = 120
 
@@ -47,8 +47,11 @@ class Tokens:
         return self.expires_at <= time.time() + TOKEN_REFRESH_MARGIN
 
 
-async def async_refresh_tokens(session: ClientSession, refresh_token: str) -> Tokens:
+async def async_refresh_tokens(
+    session: ClientSession, refresh_token: str, country: str = DEFAULT_COUNTRY
+) -> Tokens:
     """Exchange a refresh token using the provider's advertised OAuth endpoint."""
+    market = get_market(country)
     form = {
         "grant_type": "refresh_token",
         "client_id": CLIENT_ID,
@@ -56,12 +59,12 @@ async def async_refresh_tokens(session: ClientSession, refresh_token: str) -> To
     }
     headers = {
         "Accept": "application/json",
-        "Origin": "https://www.lieferando.de",
-        "Referer": "https://www.lieferando.de/",
+        "Origin": market.origin,
+        "Referer": f"{market.origin}/",
     }
     try:
         async with asyncio.timeout(20):
-            async with session.post(TOKEN_URL, data=form, headers=headers, allow_redirects=False) as response:
+            async with session.post(market.token_url, data=form, headers=headers, allow_redirects=False) as response:
                 if response.status == 429:
                     raise RateLimitedError(retry_after(response.headers.get("Retry-After")))
                 if response.status not in (200, 400, 401):

@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Account koppelen",
+        "description": "Kies het land waar je Just Eat Takeaway gebruikt en voer een refresh-token in van een normale aanmelding in je browser. Oostenrijk en Nederland zijn experimenteel. Raadpleeg de documentatie. Deel je token nooit met anderen.",
+        "data": {
+          "country": "Land",
+          "refresh_token": "Refresh-token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Account opnieuw koppelen",
+        "description": "Meld je opnieuw aan op {website} en vervang het verlopen refresh-token door een nieuw token.",
+        "data": {
+          "refresh_token": "Refresh-token"
+        }
+      }
+    },
+    "error": {
+      "invalid_country": "Dit land wordt niet ondersteund.",
+      "invalid_auth": "Het refresh-token is niet meer geldig. Meld je opnieuw aan op de website van het gekozen land.",
+      "cannot_connect": "Kan geen verbinding maken met de aanbieder. Probeer het later opnieuw.",
+      "rate_limited": "Te veel verzoeken. Probeer het later opnieuw."
+    },
+    "abort": {
+      "already_configured": "Er is al een account ingesteld.",
+      "reauth_successful": "Je account is opnieuw gekoppeld."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Bestelstatus"
+      },
+      "restaurant": {
+        "name": "Restaurant"
+      },
+      "arrival": {
+        "name": "Verwachte aankomst"
+      },
+      "minutes_remaining": {
+        "name": "Resterende minuten"
+      },
+      "active_order_count": {
+        "name": "Actieve bestellingen"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "name": "Bestelling actief"
+      },
+      "delayed_order": {
+        "name": "Bestelling vertraagd"
+      }
+    }
+  }
+}

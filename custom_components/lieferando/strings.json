@@ -2,37 +2,57 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect your Lieferando account",
-        "description": "Sign in at Lieferando.de normally and enter the refresh token from the browser login here. See the integration documentation. Never share this token with anyone.",
-        "data": { "refresh_token": "Refresh token" }
+        "title": "Connect your account",
+        "description": "Choose the country where you use Just Eat Takeaway and enter a refresh token from a normal browser sign-in on that country's website. Austria and the Netherlands are experimental. See the integration documentation. Never share your token.",
+        "data": {
+          "country": "Country",
+          "refresh_token": "Refresh token"
+        }
       },
       "reauth_confirm": {
-        "title": "Reconnect Lieferando",
-        "description": "Sign in again on Lieferando.de and replace the expired refresh token with a new one.",
-        "data": { "refresh_token": "Refresh token" }
+        "title": "Reconnect your account",
+        "description": "Sign in again at {website} and replace the expired refresh token with a new one.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
       }
     },
     "error": {
-      "invalid_auth": "The refresh token is no longer valid. Sign in again on Lieferando.de.",
-      "cannot_connect": "Could not connect to Lieferando. Please try again later.",
-      "rate_limited": "The provider has rate limited the request. Please try again later."
+      "invalid_auth": "The refresh token is no longer valid. Sign in again on the selected country's website.",
+      "cannot_connect": "Could not connect to the provider. Please try again later.",
+      "rate_limited": "The provider has rate limited the request. Please try again later.",
+      "invalid_country": "This country is not supported."
     },
     "abort": {
-      "already_configured": "Lieferando is already configured.",
-      "reauth_successful": "Lieferando has been reconnected."
+      "already_configured": "An account is already configured.",
+      "reauth_successful": "Your account has been reconnected."
     }
   },
   "entity": {
     "sensor": {
-      "status": { "name": "Order status" },
-      "restaurant": { "name": "Restaurant" },
-      "arrival": { "name": "Estimated arrival" },
-      "minutes_remaining": { "name": "Minutes remaining" },
-      "active_order_count": { "name": "Active orders" }
+      "status": {
+        "name": "Order status"
+      },
+      "restaurant": {
+        "name": "Restaurant"
+      },
+      "arrival": {
+        "name": "Estimated arrival"
+      },
+      "minutes_remaining": {
+        "name": "Minutes remaining"
+      },
+      "active_order_count": {
+        "name": "Active orders"
+      }
     },
     "binary_sensor": {
-      "active_order": { "name": "Order active" },
-      "delayed_order": { "name": "Order delayed" }
+      "active_order": {
+        "name": "Order active"
+      },
+      "delayed_order": {
+        "name": "Order delayed"
+      }
     }
   }
 }

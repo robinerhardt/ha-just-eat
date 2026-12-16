@@ -1,4 +1,4 @@
-"""Read-only client for the German Lieferando consumer API."""
+"""Read-only client for the regional Just Eat Takeaway consumer API."""
 
 from __future__ import annotations
 
@@ -7,12 +7,11 @@ from email.utils import parsedate_to_datetime
 import asyncio
 from typing import TYPE_CHECKING
 
+from .const import DEFAULT_COUNTRY, get_market
 from .models import OrderSnapshot
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
-
-ORDERS_URL = "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/de"
 
 
 class LieferandoError(Exception):
@@ -49,8 +48,9 @@ def retry_after(value: str | None) -> timedelta | None:
 class LieferandoClient:
     """Fetch an order snapshot using an existing account access token."""
 
-    def __init__(self, session: ClientSession) -> None:
+    def __init__(self, session: ClientSession, country: str = DEFAULT_COUNTRY) -> None:
         self._session = session
+        self._market = get_market(country)
 
     async def async_fetch_orders(self, access_token: str) -> OrderSnapshot:
         """Read the most recent order collection without following arbitrary redirects."""
@@ -59,13 +59,13 @@ class LieferandoClient:
             "Accept": "application/json",
             "Accept-Version": "2019-05",
             "X-Jet-Application": "OneWeb",
-            "Origin": "https://www.lieferando.de",
-            "Referer": "https://www.lieferando.de/",
+            "Origin": self._market.origin,
+            "Referer": f"{self._market.origin}/",
         }
         try:
             async with asyncio.timeout(20):
                 async with self._session.get(
-                    ORDERS_URL,
+                    self._market.orders_url,
                     params={"ratingsOutOfFive": "true"},
                     headers=headers,
                     allow_redirects=False,

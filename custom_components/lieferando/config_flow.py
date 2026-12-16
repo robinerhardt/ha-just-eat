@@ -1,23 +1,38 @@
-"""Configuration flow for a one-time Lieferando refresh token."""
+"""Configuration flow for a regional Just Eat / Lieferando refresh token."""
 
 from __future__ import annotations
 
 from aiohttp import ClientError
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    SelectSelector, SelectSelectorConfig, SelectSelectorMode,
+    TextSelector, TextSelectorConfig, TextSelectorType,
+)
 import voluptuous as vol
 
 from .api import AuthenticationError, LieferandoError, RateLimitedError
 from .auth import async_refresh_tokens
-from .const import CONF_REFRESH_TOKEN, DOMAIN
+from .const import CONF_COUNTRY, CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, DOMAIN, MARKETS, get_market
 from .coordinator import token_entry_data
 
-TOKEN_SCHEMA = vol.Schema({vol.Required(CONF_REFRESH_TOKEN): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))})
+def _token_schema(country: str, *, reauth: bool) -> vol.Schema:
+    schema = {}
+    if not reauth:
+        schema[vol.Required(CONF_COUNTRY, default=country)] = SelectSelector(
+            SelectSelectorConfig(
+                options=[{"value": code, "label": market.label} for code, market in MARKETS.items()],
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+    schema[vol.Required(CONF_REFRESH_TOKEN)] = TextSelector(
+        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+    )
+    return vol.Schema(schema)
 
 
 class LieferandoConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Set up and reauthenticate a single Lieferando account."""
+    """Set up and reauthenticate a single regional account."""
 
     VERSION = 1
 
@@ -34,13 +49,27 @@ class LieferandoConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _async_token_form(self, step_id: str, user_input: dict | None) -> ConfigFlowResult:
         errors = {}
-        if user_input is not None:
+        reauth = step_id == "reauth_confirm"
+        if reauth:
+            country = self._get_reauth_entry().data.get(CONF_COUNTRY, DEFAULT_COUNTRY)
+        else:
+            country = (user_input or {}).get(CONF_COUNTRY, DEFAULT_COUNTRY)
+
+        try:
+            market = get_market(country)
+        except ValueError:
+            errors[CONF_COUNTRY if not reauth else "base"] = "invalid_country"
+            market = get_market(DEFAULT_COUNTRY)
+
+        if user_input is not None and not errors:
             token = user_input[CONF_REFRESH_TOKEN].strip()
             if not token:
                 errors[CONF_REFRESH_TOKEN] = "invalid_auth"
             else:
                 try:
-                    tokens = await async_refresh_tokens(async_get_clientsession(self.hass), token)
+                    tokens = await async_refresh_tokens(
+                        async_get_clientsession(self.hass), token, country=market.country
+                    )
                 except AuthenticationError:
                     errors["base"] = "invalid_auth"
                 except RateLimitedError:
@@ -48,8 +77,14 @@ class LieferandoConfigFlow(ConfigFlow, domain=DOMAIN):
                 except (LieferandoError, ClientError):
                     errors["base"] = "cannot_connect"
                 else:
-                    data = token_entry_data(tokens)
-                    if step_id == "reauth_confirm":
+                    data = {**token_entry_data(tokens), CONF_COUNTRY: market.country}
+                    if reauth:
                         return self.async_update_reload_and_abort(self._get_reauth_entry(), data_updates=data)
-                    return self.async_create_entry(title="Lieferando", data=data)
-        return self.async_show_form(step_id=step_id, data_schema=TOKEN_SCHEMA, errors=errors)
+                    return self.async_create_entry(title=market.brand, data=data)
+
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=_token_schema(market.country, reauth=reauth),
+            errors=errors,
+            description_placeholders={"website": market.origin} if reauth else None,
+        )

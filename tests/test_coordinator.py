@@ -73,12 +73,15 @@ class ScriptedSession:
     def __init__(self, *responses):
         self.responses = iter(responses)
         self.requests = []
+        self.urls = []
 
     def get(self, url, **kwargs):
+        self.urls.append(url)
         self.requests.append(("GET", kwargs["headers"]["Authorization"]))
         return next(self.responses)
 
     def post(self, url, **kwargs):
+        self.urls.append(url)
         self.requests.append(("POST", kwargs["data"]["refresh_token"]))
         return next(self.responses)
 
@@ -119,6 +122,10 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.requests, [
             ("POST", "old-refresh"), ("GET", "Bearer new-access"),
         ])
+        self.assertEqual(session.urls, [
+            "https://auth.lieferando.de/connect/token",
+            "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/de",
+        ])
         self.assertEqual(entry.data["refresh_token"], "new-refresh")
         self.assertEqual(entry.data["access_token"], "new-access")
         self.assertGreater(entry.data["expires_at"], time.time() + 3500)
@@ -135,6 +142,25 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
             ("POST", "new-refresh"), ("GET", "Bearer next-access"),
         ])
         self.assertEqual(entry.data["refresh_token"], "next-refresh")
+
+    async def test_country_survives_refresh_and_restart(self):
+        entry = expired_entry()
+        entry.data["country"] = "nl"
+        session = ScriptedSession(new_token(), Response(200, {"orders": []}))
+        await coordinator.LieferandoCoordinator(self.hass, entry, session)._async_update_data()
+
+        self.assertEqual(entry.data["country"], "nl")
+        self.assertEqual(entry.data["refresh_token"], "new-refresh")
+        self.assertEqual(session.urls, [
+            "https://auth.thuisbezorgd.nl/connect/token",
+            "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/nl",
+        ])
+
+        second = ScriptedSession(Response(200, {"orders": []}))
+        await coordinator.LieferandoCoordinator(self.hass, entry, second)._async_update_data()
+        self.assertEqual(second.urls, [
+            "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/nl",
+        ])
 
     async def test_provider_rejects_access_token_before_expiry(self):
         entry = expired_entry()

@@ -2,37 +2,57 @@
   "config": {
     "step": {
       "user": {
-        "title": "Lieferando-Konto verbinden",
-        "description": "Melde dich normal bei Lieferando.de an und füge hier den Refresh-Token aus deinem Browser-Login ein. Eine Anleitung findest du in der Integrationsdokumentation. Teile diesen Token niemals mit anderen.",
-        "data": { "refresh_token": "Refresh-Token" }
+        "title": "Konto verbinden",
+        "description": "Wähle das Land, in dem du Just Eat Takeaway nutzt, und füge einen Refresh-Token aus der normalen Anmeldung auf der jeweiligen Website ein. Österreich und die Niederlande sind experimentell. Eine Anleitung findest du in der Integrationsdokumentation. Teile deinen Token niemals mit anderen.",
+        "data": {
+          "country": "Land",
+          "refresh_token": "Refresh-Token"
+        }
       },
       "reauth_confirm": {
-        "title": "Lieferando erneut verbinden",
-        "description": "Melde dich erneut auf Lieferando.de an und ersetze den abgelaufenen Refresh-Token durch einen neuen.",
-        "data": { "refresh_token": "Refresh-Token" }
+        "title": "Konto erneut verbinden",
+        "description": "Melde dich erneut auf {website} an und ersetze den abgelaufenen Refresh-Token durch einen neuen.",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
       }
     },
     "error": {
-      "invalid_auth": "Der Refresh-Token ist ungültig. Melde dich erneut bei Lieferando.de an.",
-      "cannot_connect": "Lieferando konnte nicht erreicht werden. Versuche es später erneut.",
-      "rate_limited": "Lieferando hat die Anfrage begrenzt. Versuche es später erneut."
+      "invalid_auth": "Der Refresh-Token ist ungültig. Melde dich erneut auf der Website des ausgewählten Landes an.",
+      "cannot_connect": "Der Anbieter konnte nicht erreicht werden. Versuche es später erneut.",
+      "rate_limited": "Der Anbieter hat die Anfrage begrenzt. Versuche es später erneut.",
+      "invalid_country": "Dieses Land wird nicht unterstützt."
     },
     "abort": {
-      "already_configured": "Lieferando ist bereits eingerichtet.",
-      "reauth_successful": "Lieferando wurde erneut verbunden."
+      "already_configured": "Ein Konto ist bereits eingerichtet.",
+      "reauth_successful": "Dein Konto wurde erneut verbunden."
     }
   },
   "entity": {
     "sensor": {
-      "status": { "name": "Bestellstatus" },
-      "restaurant": { "name": "Restaurant" },
-      "arrival": { "name": "Voraussichtliche Ankunft" },
-      "minutes_remaining": { "name": "Verbleibende Minuten" },
-      "active_order_count": { "name": "Aktive Bestellungen" }
+      "status": {
+        "name": "Bestellstatus"
+      },
+      "restaurant": {
+        "name": "Restaurant"
+      },
+      "arrival": {
+        "name": "Voraussichtliche Ankunft"
+      },
+      "minutes_remaining": {
+        "name": "Verbleibende Minuten"
+      },
+      "active_order_count": {
+        "name": "Aktive Bestellungen"
+      }
     },
     "binary_sensor": {
-      "active_order": { "name": "Bestellung aktiv" },
-      "delayed_order": { "name": "Bestellung verspätet" }
+      "active_order": {
+        "name": "Bestellung aktiv"
+      },
+      "delayed_order": {
+        "name": "Bestellung verspätet"
+      }
     }
   }
 }

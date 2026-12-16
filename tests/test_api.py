@@ -51,12 +51,34 @@ class OrdersTests(unittest.IsolatedAsyncioTestCase):
         result = await api.LieferandoClient(session).async_fetch_orders("fake-access")
         method, url, kwargs = session.requests[0]
         self.assertEqual(method, "GET")
-        self.assertEqual(url, api.ORDERS_URL)
+        self.assertEqual(url, "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/de")
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer fake-access")
         self.assertEqual(kwargs["headers"]["Accept-Version"], "2019-05")
         self.assertEqual(kwargs["headers"]["X-Jet-Application"], "OneWeb")
         self.assertFalse(kwargs["allow_redirects"])
         self.assertEqual(result.active_orders, ())
+
+    async def test_market_order_requests_use_local_country_and_origin(self):
+        for country, origin in [
+            ("at", "https://www.lieferando.at"),
+            ("nl", "https://www.thuisbezorgd.nl"),
+        ]:
+            with self.subTest(country=country):
+                session = Session(Response(200, {"orders": []}))
+                result = await api.LieferandoClient(session, country=country).async_fetch_orders("fake-access")
+                method, url, kwargs = session.requests[0]
+                self.assertEqual(method, "GET")
+                self.assertEqual(url, f"https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/{country}")
+                self.assertEqual(kwargs["headers"]["Origin"], origin)
+                self.assertEqual(kwargs["headers"]["Referer"], f"{origin}/")
+                self.assertFalse(kwargs["allow_redirects"])
+                self.assertEqual(result.active_orders, ())
+
+    async def test_unrecognized_country_cannot_send_access_token(self):
+        session = Session(Response(200, {"orders": []}))
+        with self.assertRaises(ValueError):
+            await api.LieferandoClient(session, country="https://example.com").async_fetch_orders("fake")
+        self.assertEqual(session.requests, [])
 
     async def test_expired_access_token(self):
         with self.assertRaises(api.AuthenticationError):
@@ -86,12 +108,34 @@ class TokenTests(unittest.IsolatedAsyncioTestCase):
         }))
         tokens = await auth.async_refresh_tokens(session, "fake-old-refresh")
         method, url, kwargs = session.requests[0]
-        self.assertEqual((method, url), ("POST", auth.TOKEN_URL))
+        self.assertEqual((method, url), ("POST", "https://auth.lieferando.de/connect/token"))
         self.assertEqual(kwargs["data"], {"grant_type": "refresh_token", "client_id": "consumer_web_je", "refresh_token": "fake-old-refresh"})
         self.assertFalse(kwargs["allow_redirects"])
         self.assertEqual(tokens.refresh_token, "fake-new-refresh")
         self.assertFalse(tokens.expiring)
         self.assertNotIn("fake-new", repr(tokens))
+
+    async def test_market_refresh_uses_regional_auth_host(self):
+        for country, url, origin in [
+            ("at", "https://auth.lieferando.at/connect/token", "https://www.lieferando.at"),
+            ("nl", "https://auth.thuisbezorgd.nl/connect/token", "https://www.thuisbezorgd.nl"),
+        ]:
+            with self.subTest(country=country):
+                session = Session(Response(200, {"access_token": "fake", "expires_in": 3600, "token_type": "Bearer"}))
+                tokens = await auth.async_refresh_tokens(session, "fake-refresh", country=country)
+                method, actual_url, kwargs = session.requests[0]
+                self.assertEqual((method, actual_url), ("POST", url))
+                self.assertEqual(kwargs["headers"]["Origin"], origin)
+                self.assertEqual(kwargs["headers"]["Referer"], f"{origin}/")
+                self.assertEqual(kwargs["data"]["refresh_token"], "fake-refresh")
+                self.assertFalse(kwargs["allow_redirects"])
+                self.assertEqual(tokens.access_token, "fake")
+
+    async def test_unrecognized_country_cannot_send_refresh_token(self):
+        session = Session(Response(200, {}))
+        with self.assertRaises(ValueError):
+            await auth.async_refresh_tokens(session, "fake-refresh", country="https://example.com")
+        self.assertEqual(session.requests, [])
 
     async def test_unchanged_token_is_retained(self):
         session = Session(Response(200, {"access_token": "fake", "expires_in": 3600, "token_type": "Bearer"}))

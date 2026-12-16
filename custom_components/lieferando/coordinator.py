@@ -14,7 +14,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import AuthenticationError, LieferandoClient, LieferandoError, RateLimitedError
 from .auth import Tokens, async_refresh_tokens
-from .const import ACTIVE_INTERVAL, CONF_ACCESS_TOKEN, CONF_EXPIRES_AT, CONF_REFRESH_TOKEN, IDLE_INTERVAL
+from .const import (
+    ACTIVE_INTERVAL, CONF_ACCESS_TOKEN, CONF_COUNTRY, CONF_EXPIRES_AT,
+    CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, IDLE_INTERVAL, get_market,
+)
 from .models import OrderSnapshot
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,18 +36,19 @@ class LieferandoCoordinator(DataUpdateCoordinator[OrderSnapshot]):
     """One read-only polling connection per account."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, session: ClientSession) -> None:
-        super().__init__(hass, _LOGGER, config_entry=entry, name="Lieferando", update_interval=IDLE_INTERVAL)
+        self.market = get_market(entry.data.get(CONF_COUNTRY, DEFAULT_COUNTRY))
+        super().__init__(hass, _LOGGER, config_entry=entry, name=self.market.brand, update_interval=IDLE_INTERVAL)
         self._entry = entry
         self._session = session
-        self._client = LieferandoClient(session)
+        self._client = LieferandoClient(session, country=self.market.country)
         self._tokens = Tokens(entry.data[CONF_ACCESS_TOKEN], entry.data[CONF_REFRESH_TOKEN], entry.data[CONF_EXPIRES_AT])
         self._next_request_at = 0.0
 
     async def _refresh(self) -> None:
-        tokens = await async_refresh_tokens(self._session, self._tokens.refresh_token)
+        tokens = await async_refresh_tokens(self._session, self._tokens.refresh_token, country=self.market.country)
         self._tokens = tokens
         # Persist rotating refresh tokens before performing another request.
-        self.hass.config_entries.async_update_entry(self._entry, data=token_entry_data(tokens))
+        self.hass.config_entries.async_update_entry(self._entry, data={**self._entry.data, **token_entry_data(tokens)})
 
     async def _async_update_data(self) -> OrderSnapshot:
         if time.monotonic() < self._next_request_at:
