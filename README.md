@@ -10,7 +10,8 @@
 [![Home Assistant 2026.11+](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![Hassfest](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hassfest.yaml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hassfest.yaml)
 [![HACS](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hacs.yaml/badge.svg)](https://github.com/robinerhardt/ha-lieferando/actions/workflows/hacs.yaml)
-[![Version](https://img.shields.io/badge/version-0.1.1-orange)](https://github.com/robinerhardt/ha-lieferando)
+[![Release](https://img.shields.io/github/v/release/robinerhardt/ha-lieferando)](https://github.com/robinerhardt/ha-lieferando/releases/latest)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Track your Lieferando orders directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
 
@@ -76,4 +77,4 @@ For multiple active orders, restaurant, status and ETA refer to the order with t
 
 [Report an issue](https://github.com/robinerhardt/ha-lieferando/issues) · [API research](docs/api-research.md)
 
-Not affiliated with Lieferando or Just Eat Takeaway. Brand images are derived from the [Lieferando press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remain the property of their respective owner.
+The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Lieferando or Just Eat Takeaway. Brand images are derived from the [Lieferando press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remain the property of their respective owner; they are not licensed under the project's software license.
