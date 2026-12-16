@@ -15,6 +15,13 @@
 
 Track your Just Eat Takeaway orders, including Lieferando and Thuisbezorgd, directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
 
+<!-- ha-marketplace:exclude-start -->
+
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
+[![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=just_eat)
+
+<!-- ha-marketplace:exclude-end -->
+
 - Native Home Assistant integration with English, German and Dutch entity names
 - Automatic token refresh and reauthentication when required
 - Updates every 5 minutes when idle and every 30 seconds during an active order
@@ -24,12 +31,9 @@ Track your Just Eat Takeaway orders, including Lieferando and Thuisbezorgd, dire
 
 ## Installation
 
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
-
-1. Add this repository as a custom integration and install **Just Eat**.
-2. Restart Home Assistant if prompted.
-3. Go to **Settings → Devices & services → Add integration**, select **Just Eat**, choose your country and enter your refresh token.
+1. Open the **Marketplace** button above, or add `robinerhardt/ha-just-eat` as an integration under **Settings → Marketplace → Custom repositories**.
+2. Install **Just Eat** and restart Home Assistant if prompted.
+3. Use **Set up integration** above, choose your country and enter your refresh token.
 
 <details>
 <summary>Manual installation</summary>
