@@ -24,7 +24,6 @@ Track your Just Eat Takeaway orders directly in Home Assistant. See order status
 
 ## Installation
 
-[![Marketplace custom repository](https://img.shields.io/badge/Marketplace-Custom%20repository-blue)](#installation)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 
