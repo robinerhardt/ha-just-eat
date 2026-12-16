@@ -14,19 +14,19 @@ if TYPE_CHECKING:
     from aiohttp import ClientSession
 
 
-class LieferandoError(Exception):
+class JustEatError(Exception):
     """Base API error with no credentials or personal information attached."""
 
 
-class AuthenticationError(LieferandoError):
+class AuthenticationError(JustEatError):
     """The API did not accept the account access token."""
 
 
-class RateLimitedError(LieferandoError):
+class RateLimitedError(JustEatError):
     """The API has throttled this client."""
 
     def __init__(self, retry_after: timedelta | None = None) -> None:
-        super().__init__("Lieferando API rate limit reached")
+        super().__init__("Just Eat API rate limit reached")
         self.retry_after = retry_after
 
 
@@ -45,7 +45,7 @@ def retry_after(value: str | None) -> timedelta | None:
         return None
 
 
-class LieferandoClient:
+class JustEatClient:
     """Fetch an order snapshot using an existing account access token."""
 
     def __init__(self, session: ClientSession, country: str = DEFAULT_COUNTRY) -> None:
@@ -71,15 +71,15 @@ class LieferandoClient:
                     allow_redirects=False,
                 ) as response:
                     if response.status == 401:
-                        raise AuthenticationError("Lieferando account authorization failed")
+                        raise AuthenticationError("Just Eat account authorization failed")
                     if response.status == 429:
                         raise RateLimitedError(retry_after(response.headers.get("Retry-After")))
                     if response.status != 200:
-                        raise LieferandoError(f"Lieferando API returned HTTP {response.status}")
+                        raise JustEatError(f"Just Eat API returned HTTP {response.status}")
                     try:
                         payload = await response.json()
                         return OrderSnapshot.from_api(payload)
                     except ValueError:
-                        raise LieferandoError("Unexpected Lieferando order response") from None
+                        raise JustEatError("Unexpected Just Eat order response") from None
         except TimeoutError:
-            raise LieferandoError("Lieferando request timed out") from None
+            raise JustEatError("Just Eat request timed out") from None

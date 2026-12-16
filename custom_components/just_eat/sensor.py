@@ -13,14 +13,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import LieferandoConfigEntry
-from .coordinator import LieferandoCoordinator
-from .entity import LieferandoEntity
+from . import JustEatConfigEntry
+from .coordinator import JustEatCoordinator
+from .entity import JustEatEntity
 from .models import OrderSnapshot
 
 
 @dataclass(frozen=True, kw_only=True)
-class LieferandoSensorDescription(SensorEntityDescription):
+class JustEatSensorDescription(SensorEntityDescription):
     value: Callable[[OrderSnapshot], str | int | datetime | None]
 
 
@@ -38,24 +38,24 @@ def _minutes(snapshot: OrderSnapshot) -> int | None:
 
 
 SENSORS = (
-    LieferandoSensorDescription(key="status", icon="mdi:package-variant-closed", value=_status),
-    LieferandoSensorDescription(key="restaurant", icon="mdi:silverware-fork-knife", value=lambda data: data.primary_order.restaurant if data.primary_order else None),
-    LieferandoSensorDescription(key="arrival", device_class=SensorDeviceClass.TIMESTAMP, value=_eta),
-    LieferandoSensorDescription(key="minutes_remaining", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES, value=_minutes),
-    LieferandoSensorDescription(key="active_order_count", icon="mdi:counter", state_class=SensorStateClass.MEASUREMENT, value=lambda data: len(data.active_orders)),
+    JustEatSensorDescription(key="status", icon="mdi:package-variant-closed", value=_status),
+    JustEatSensorDescription(key="restaurant", icon="mdi:silverware-fork-knife", value=lambda data: data.primary_order.restaurant if data.primary_order else None),
+    JustEatSensorDescription(key="arrival", device_class=SensorDeviceClass.TIMESTAMP, value=_eta),
+    JustEatSensorDescription(key="minutes_remaining", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES, value=_minutes),
+    JustEatSensorDescription(key="active_order_count", icon="mdi:counter", state_class=SensorStateClass.MEASUREMENT, value=lambda data: len(data.active_orders)),
 )
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: LieferandoConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities(LieferandoSensor(entry.runtime_data, entry.entry_id, description) for description in SENSORS)
+async def async_setup_entry(hass: HomeAssistant, entry: JustEatConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+    async_add_entities(JustEatSensor(entry.runtime_data, entry.entry_id, description) for description in SENSORS)
 
 
-class LieferandoSensor(LieferandoEntity, SensorEntity):
+class JustEatSensor(JustEatEntity, SensorEntity):
     """Expose an individual value from the latest order snapshot."""
 
-    entity_description: LieferandoSensorDescription
+    entity_description: JustEatSensorDescription
 
-    def __init__(self, coordinator: LieferandoCoordinator, entry_id: str, description: LieferandoSensorDescription) -> None:
+    def __init__(self, coordinator: JustEatCoordinator, entry_id: str, description: JustEatSensorDescription) -> None:
         super().__init__(coordinator, entry_id, description.key)
         self.entity_description = description
 

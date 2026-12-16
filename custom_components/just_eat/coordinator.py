@@ -12,11 +12,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import AuthenticationError, LieferandoClient, LieferandoError, RateLimitedError
+from .api import AuthenticationError, JustEatClient, JustEatError, RateLimitedError
 from .auth import Tokens, async_refresh_tokens
 from .const import (
     ACTIVE_INTERVAL, CONF_ACCESS_TOKEN, CONF_COUNTRY, CONF_EXPIRES_AT,
-    CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, IDLE_INTERVAL, get_market,
+    CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, IDLE_INTERVAL, NAME, get_market,
 )
 from .models import OrderSnapshot
 
@@ -32,15 +32,15 @@ def token_entry_data(tokens: Tokens) -> dict[str, str | float]:
     }
 
 
-class LieferandoCoordinator(DataUpdateCoordinator[OrderSnapshot]):
+class JustEatCoordinator(DataUpdateCoordinator[OrderSnapshot]):
     """One read-only polling connection per account."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, session: ClientSession) -> None:
         self.market = get_market(entry.data.get(CONF_COUNTRY, DEFAULT_COUNTRY))
-        super().__init__(hass, _LOGGER, config_entry=entry, name=self.market.brand, update_interval=IDLE_INTERVAL)
+        super().__init__(hass, _LOGGER, config_entry=entry, name=NAME, update_interval=IDLE_INTERVAL)
         self._entry = entry
         self._session = session
-        self._client = LieferandoClient(session, country=self.market.country)
+        self._client = JustEatClient(session, country=self.market.country)
         self._tokens = Tokens(entry.data[CONF_ACCESS_TOKEN], entry.data[CONF_REFRESH_TOKEN], entry.data[CONF_EXPIRES_AT])
         self._next_request_at = 0.0
 
@@ -52,7 +52,7 @@ class LieferandoCoordinator(DataUpdateCoordinator[OrderSnapshot]):
 
     async def _async_update_data(self) -> OrderSnapshot:
         if time.monotonic() < self._next_request_at:
-            raise UpdateFailed("Lieferando API is temporarily rate limited")
+            raise UpdateFailed("Just Eat API is temporarily rate limited")
         try:
             if self._tokens.expiring:
                 await self._refresh()
@@ -64,13 +64,13 @@ class LieferandoCoordinator(DataUpdateCoordinator[OrderSnapshot]):
             self.update_interval = ACTIVE_INTERVAL if snapshot.active_orders else IDLE_INTERVAL
             return snapshot
         except AuthenticationError:
-            raise ConfigEntryAuthFailed("Lieferando authorization expired") from None
+            raise ConfigEntryAuthFailed("Just Eat authorization expired") from None
         except RateLimitedError as error:
             delay = max(error.retry_after or IDLE_INTERVAL, timedelta(seconds=60))
             self._next_request_at = time.monotonic() + delay.total_seconds()
             self.update_interval = delay
-            raise UpdateFailed("Lieferando API is rate limited") from None
-        except LieferandoError as error:
+            raise UpdateFailed("Just Eat API is rate limited") from None
+        except JustEatError as error:
             raise UpdateFailed(str(error)) from None
         except ClientError:
-            raise UpdateFailed("Could not reach Lieferando") from None
+            raise UpdateFailed("Could not reach Just Eat") from None

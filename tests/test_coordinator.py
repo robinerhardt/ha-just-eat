@@ -47,8 +47,8 @@ def module(name, **attributes):
 # Stub only the Home Assistant and aiohttp framework interfaces. The
 # coordinator, OAuth implementation and API client are all real code.
 package = module(
-    "_lieferando_coordinator",
-    __path__=[str(Path(__file__).parents[1] / "custom_components" / "lieferando")],
+    "_just_eat_coordinator",
+    __path__=[str(Path(__file__).parents[1] / "custom_components" / "just_eat")],
 )
 with patch.dict(sys.modules, {
     package.__name__: package,
@@ -64,7 +64,7 @@ with patch.dict(sys.modules, {
         UpdateFailed=UpdateFailed,
     ),
 }):
-    coordinator = importlib.import_module("_lieferando_coordinator.coordinator")
+    coordinator = importlib.import_module("_just_eat_coordinator.coordinator")
 
 
 class ScriptedSession:
@@ -115,7 +115,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
     async def test_restart_after_long_outage_refreshes_and_persists_rotation(self):
         entry = expired_entry()
         session = ScriptedSession(new_token(), Response(200, {"orders": []}))
-        first = coordinator.LieferandoCoordinator(self.hass, entry, session)
+        first = coordinator.JustEatCoordinator(self.hass, entry, session)
         snapshot = await first._async_update_data()
 
         self.assertEqual(snapshot.active_orders, ())
@@ -136,7 +136,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
             new_token("next-access", "next-refresh"),
             Response(200, {"orders": []}),
         )
-        second = coordinator.LieferandoCoordinator(self.hass, entry, second_session)
+        second = coordinator.JustEatCoordinator(self.hass, entry, second_session)
         await second._async_update_data()
         self.assertEqual(second_session.requests, [
             ("POST", "new-refresh"), ("GET", "Bearer next-access"),
@@ -147,7 +147,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         entry = expired_entry()
         entry.data["country"] = "nl"
         session = ScriptedSession(new_token(), Response(200, {"orders": []}))
-        await coordinator.LieferandoCoordinator(self.hass, entry, session)._async_update_data()
+        await coordinator.JustEatCoordinator(self.hass, entry, session)._async_update_data()
 
         self.assertEqual(entry.data["country"], "nl")
         self.assertEqual(entry.data["refresh_token"], "new-refresh")
@@ -157,7 +157,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         ])
 
         second = ScriptedSession(Response(200, {"orders": []}))
-        await coordinator.LieferandoCoordinator(self.hass, entry, second)._async_update_data()
+        await coordinator.JustEatCoordinator(self.hass, entry, second)._async_update_data()
         self.assertEqual(second.urls, [
             "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/nl",
         ])
@@ -168,7 +168,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         session = ScriptedSession(
             Response(401, {}), new_token(), Response(200, {"orders": []}),
         )
-        instance = coordinator.LieferandoCoordinator(self.hass, entry, session)
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
         await instance._async_update_data()
         self.assertEqual(session.requests, [
             ("GET", "Bearer old-access"), ("POST", "old-refresh"),
@@ -179,7 +179,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
     async def test_revoked_refresh_token_requires_reauthentication(self):
         entry = expired_entry()
         session = ScriptedSession(Response(400, {"error": "invalid_grant"}))
-        instance = coordinator.LieferandoCoordinator(self.hass, entry, session)
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
         with self.assertRaises(ConfigEntryAuthFailed):
             await instance._async_update_data()
         self.assertEqual(entry.data["refresh_token"], "old-refresh")
@@ -189,7 +189,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         session = ScriptedSession(
             Response(503, {}), new_token(), Response(200, {"orders": []}),
         )
-        instance = coordinator.LieferandoCoordinator(self.hass, entry, session)
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
         with self.assertRaises(UpdateFailed):
             await instance._async_update_data()
         self.assertEqual(entry.data["refresh_token"], "old-refresh")

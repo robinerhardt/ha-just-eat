@@ -8,11 +8,11 @@ import types
 import unittest
 
 # Isolate the protocol modules without importing Home Assistant's entry point.
-package = types.ModuleType("_lieferando_protocol")
-package.__path__ = [str(Path(__file__).parents[1] / "custom_components" / "lieferando")]
+package = types.ModuleType("_just_eat_protocol")
+package.__path__ = [str(Path(__file__).parents[1] / "custom_components" / "just_eat")]
 sys.modules[package.__name__] = package
-api = importlib.import_module("_lieferando_protocol.api")
-auth = importlib.import_module("_lieferando_protocol.auth")
+api = importlib.import_module("_just_eat_protocol.api")
+auth = importlib.import_module("_just_eat_protocol.auth")
 
 
 class Response:
@@ -48,7 +48,7 @@ class Session:
 class OrdersTests(unittest.IsolatedAsyncioTestCase):
     async def test_observed_request_contract(self):
         session = Session(Response(200, {"orders": []}))
-        result = await api.LieferandoClient(session).async_fetch_orders("fake-access")
+        result = await api.JustEatClient(session).async_fetch_orders("fake-access")
         method, url, kwargs = session.requests[0]
         self.assertEqual(method, "GET")
         self.assertEqual(url, "https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/de")
@@ -65,7 +65,7 @@ class OrdersTests(unittest.IsolatedAsyncioTestCase):
         ]:
             with self.subTest(country=country):
                 session = Session(Response(200, {"orders": []}))
-                result = await api.LieferandoClient(session, country=country).async_fetch_orders("fake-access")
+                result = await api.JustEatClient(session, country=country).async_fetch_orders("fake-access")
                 method, url, kwargs = session.requests[0]
                 self.assertEqual(method, "GET")
                 self.assertEqual(url, f"https://rest.api.eu-central-1.production.jet-external.com/consumer/me/orders/{country}")
@@ -77,27 +77,27 @@ class OrdersTests(unittest.IsolatedAsyncioTestCase):
     async def test_unrecognized_country_cannot_send_access_token(self):
         session = Session(Response(200, {"orders": []}))
         with self.assertRaises(ValueError):
-            await api.LieferandoClient(session, country="https://example.com").async_fetch_orders("fake")
+            await api.JustEatClient(session, country="https://example.com").async_fetch_orders("fake")
         self.assertEqual(session.requests, [])
 
     async def test_expired_access_token(self):
         with self.assertRaises(api.AuthenticationError):
-            await api.LieferandoClient(Session(Response(401, {}))).async_fetch_orders("fake")
+            await api.JustEatClient(Session(Response(401, {}))).async_fetch_orders("fake")
 
     async def test_forbidden_not_treated_as_expired_access_token(self):
-        with self.assertRaises(api.LieferandoError) as raised:
-            await api.LieferandoClient(Session(Response(403, {}))).async_fetch_orders("fake")
+        with self.assertRaises(api.JustEatError) as raised:
+            await api.JustEatClient(Session(Response(403, {}))).async_fetch_orders("fake")
         self.assertNotIsInstance(raised.exception, api.AuthenticationError)
 
     async def test_rate_limit(self):
         session = Session(Response(429, {}, {"Retry-After": "120"}))
         with self.assertRaises(api.RateLimitedError) as raised:
-            await api.LieferandoClient(session).async_fetch_orders("fake")
+            await api.JustEatClient(session).async_fetch_orders("fake")
         self.assertEqual(raised.exception.retry_after, timedelta(seconds=120))
 
     async def test_invalid_response_not_treated_as_idle(self):
-        with self.assertRaises(api.LieferandoError):
-            await api.LieferandoClient(Session(Response(200, {}))).async_fetch_orders("fake")
+        with self.assertRaises(api.JustEatError):
+            await api.JustEatClient(Session(Response(200, {}))).async_fetch_orders("fake")
 
 
 class TokenTests(unittest.IsolatedAsyncioTestCase):
@@ -149,13 +149,13 @@ class TokenTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_other_token_error_is_not_an_auth_failure(self):
         session = Session(Response(400, {"error": "invalid_client"}))
-        with self.assertRaises(api.LieferandoError) as raised:
+        with self.assertRaises(api.JustEatError) as raised:
             await auth.async_refresh_tokens(session, "fake")
         self.assertNotIsInstance(raised.exception, api.AuthenticationError)
 
     async def test_invalid_success_response(self):
         session = Session(Response(200, {"access_token": "fake", "expires_in": None, "token_type": "Bearer"}))
-        with self.assertRaises(api.LieferandoError):
+        with self.assertRaises(api.JustEatError):
             await auth.async_refresh_tokens(session, "fake")
 
 

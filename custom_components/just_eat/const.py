@@ -1,9 +1,10 @@
-"""Constants and allowlisted regional endpoints for Just Eat / Lieferando."""
+"""Constants and allowlisted regional endpoints for Just Eat."""
 
 from dataclasses import dataclass
 from datetime import timedelta
 
-DOMAIN = "lieferando"
+DOMAIN = "just_eat"
+NAME = "Just Eat"
 CONF_ACCESS_TOKEN = "access_token"
 CONF_REFRESH_TOKEN = "refresh_token"
 CONF_EXPIRES_AT = "expires_at"
@@ -19,7 +20,6 @@ ORDERS_BASE_URL = "https://rest.api.eu-central-1.production.jet-external.com/con
 @dataclass(frozen=True, slots=True)
 class Market:
     country: str
-    brand: str
     label: str
     origin: str
     token_url: str
@@ -32,11 +32,11 @@ class Market:
 # Germany has been tested with a real account. Austria and the Netherlands
 # share its OAuth issuer, but their order endpoints still need live testing.
 MARKETS = {
-    "de": Market("de", "Lieferando", "Deutschland · Lieferando",
+    "de": Market("de", "Deutschland · Lieferando",
                  "https://www.lieferando.de", "https://auth.lieferando.de/connect/token"),
-    "at": Market("at", "Lieferando", "Österreich · Lieferando (Beta)",
+    "at": Market("at", "Österreich · Lieferando (Beta)",
                  "https://www.lieferando.at", "https://auth.lieferando.at/connect/token"),
-    "nl": Market("nl", "Thuisbezorgd", "Nederland · Thuisbezorgd (Beta)",
+    "nl": Market("nl", "Nederland · Thuisbezorgd (Beta)",
                  "https://www.thuisbezorgd.nl", "https://auth.thuisbezorgd.nl/connect/token"),
 }
 

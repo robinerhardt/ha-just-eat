@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import time
 from typing import Any, TYPE_CHECKING
 
-from .api import AuthenticationError, LieferandoError, RateLimitedError, retry_after
+from .api import AuthenticationError, JustEatError, RateLimitedError, retry_after
 from .const import DEFAULT_COUNTRY, get_market
 
 if TYPE_CHECKING:
@@ -29,7 +29,7 @@ class Tokens:
     def from_response(cls, data: Any, previous_refresh_token: str) -> Tokens:
         """Handle both rotated refresh tokens and unchanged refresh tokens."""
         if not isinstance(data, dict):
-            raise LieferandoError("Invalid token endpoint response")
+            raise JustEatError("Invalid token endpoint response")
         access = data.get("access_token")
         refresh = data.get("refresh_token", previous_refresh_token)
         expiry = data.get("expires_in")
@@ -39,7 +39,7 @@ class Tokens:
             or type(expiry) is not int or expiry <= 0
             or str(data.get("token_type", "")).lower() != "bearer"
         ):
-            raise LieferandoError("Invalid token endpoint response")
+            raise JustEatError("Invalid token endpoint response")
         return cls(access, refresh, time.time() + expiry)
 
     @property
@@ -68,15 +68,15 @@ async def async_refresh_tokens(
                 if response.status == 429:
                     raise RateLimitedError(retry_after(response.headers.get("Retry-After")))
                 if response.status not in (200, 400, 401):
-                    raise LieferandoError(f"Token endpoint returned HTTP {response.status}")
+                    raise JustEatError(f"Token endpoint returned HTTP {response.status}")
                 try:
                     data = await response.json(content_type=None)
                 except ValueError:
-                    raise LieferandoError("Invalid token endpoint response") from None
+                    raise JustEatError("Invalid token endpoint response") from None
                 if response.status != 200:
                     if isinstance(data, dict) and data.get("error") in {"invalid_grant", "invalid_token"}:
                         raise AuthenticationError("Refresh token is no longer valid")
-                    raise LieferandoError(f"Token exchange failed (HTTP {response.status})")
+                    raise JustEatError(f"Token exchange failed (HTTP {response.status})")
                 return Tokens.from_response(data, refresh_token)
     except TimeoutError:
-        raise LieferandoError("Token request timed out") from None
+        raise JustEatError("Token request timed out") from None

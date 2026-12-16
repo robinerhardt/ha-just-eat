@@ -1,4 +1,4 @@
-"""Configuration flow for a regional Just Eat / Lieferando refresh token."""
+"""Configuration flow for a regional Just Eat refresh token."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from homeassistant.helpers.selector import (
 )
 import voluptuous as vol
 
-from .api import AuthenticationError, LieferandoError, RateLimitedError
+from .api import AuthenticationError, JustEatError, RateLimitedError
 from .auth import async_refresh_tokens
-from .const import CONF_COUNTRY, CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, DOMAIN, MARKETS, get_market
+from .const import CONF_COUNTRY, CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, DOMAIN, MARKETS, NAME, get_market
 from .coordinator import token_entry_data
 
 def _token_schema(country: str, *, reauth: bool) -> vol.Schema:
@@ -31,7 +31,7 @@ def _token_schema(country: str, *, reauth: bool) -> vol.Schema:
     return vol.Schema(schema)
 
 
-class LieferandoConfigFlow(ConfigFlow, domain=DOMAIN):
+class JustEatConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up and reauthenticate a single regional account."""
 
     VERSION = 1
@@ -74,13 +74,13 @@ class LieferandoConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "invalid_auth"
                 except RateLimitedError:
                     errors["base"] = "rate_limited"
-                except (LieferandoError, ClientError):
+                except (JustEatError, ClientError):
                     errors["base"] = "cannot_connect"
                 else:
                     data = {**token_entry_data(tokens), CONF_COUNTRY: market.country}
                     if reauth:
                         return self.async_update_reload_and_abort(self._get_reauth_entry(), data_updates=data)
-                    return self.async_create_entry(title=market.brand, data=data)
+                    return self.async_create_entry(title=NAME, data=data)
 
         return self.async_show_form(
             step_id=step_id,

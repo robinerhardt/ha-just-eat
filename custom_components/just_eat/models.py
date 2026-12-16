@@ -1,4 +1,4 @@
-"""Data models for the read-only Lieferando consumer order API."""
+"""Data models for the read-only Just Eat consumer order API."""
 
 from __future__ import annotations
 

@@ -35,8 +35,8 @@ class ConfigFlow:
 
 
 package = module(
-    "_lieferando_flow",
-    __path__=[str(Path(__file__).parents[1] / "custom_components" / "lieferando")],
+    "_just_eat_flow",
+    __path__=[str(Path(__file__).parents[1] / "custom_components" / "just_eat")],
 )
 # Reuse the real protocol modules, with HA's presentation interfaces stubbed.
 from test_coordinator import coordinator as real_coordinator
@@ -65,13 +65,14 @@ with patch.dict(sys.modules, {
 
 class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
     def make_flow(self, *responses):
-        flow = config_flow.LieferandoConfigFlow()
+        flow = config_flow.JustEatConfigFlow()
         flow.hass = types.SimpleNamespace(session=ScriptedSession(*responses))
         return flow
 
     async def test_selecting_a_country_configures_its_account(self):
         flow = self.make_flow(new_token())
         result = await flow.async_step_user({"country": "at", "refresh_token": "fake-refresh"})
+        self.assertEqual(result["title"], "Just Eat")
         self.assertEqual(result["data"]["country"], "at")
         self.assertEqual(result["data"]["refresh_token"], "new-refresh")
         self.assertEqual(flow.hass.session.urls, ["https://auth.lieferando.at/connect/token"])

@@ -4,22 +4,22 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import LieferandoConfigEntry
-from .coordinator import LieferandoCoordinator
-from .entity import LieferandoEntity
+from . import JustEatConfigEntry
+from .coordinator import JustEatCoordinator
+from .entity import JustEatEntity
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: LieferandoConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+async def async_setup_entry(hass: HomeAssistant, entry: JustEatConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([
         ActiveOrderSensor(entry.runtime_data, entry.entry_id),
         DelayedOrderSensor(entry.runtime_data, entry.entry_id),
     ])
 
 
-class ActiveOrderSensor(LieferandoEntity, BinarySensorEntity):
+class ActiveOrderSensor(JustEatEntity, BinarySensorEntity):
     _attr_icon = "mdi:bike-fast"
 
-    def __init__(self, coordinator: LieferandoCoordinator, entry_id: str) -> None:
+    def __init__(self, coordinator: JustEatCoordinator, entry_id: str) -> None:
         super().__init__(coordinator, entry_id, "active_order")
 
     @property
@@ -27,10 +27,10 @@ class ActiveOrderSensor(LieferandoEntity, BinarySensorEntity):
         return bool(self.coordinator.data.active_orders)
 
 
-class DelayedOrderSensor(LieferandoEntity, BinarySensorEntity):
+class DelayedOrderSensor(JustEatEntity, BinarySensorEntity):
     _attr_icon = "mdi:clock-alert-outline"
 
-    def __init__(self, coordinator: LieferandoCoordinator, entry_id: str) -> None:
+    def __init__(self, coordinator: JustEatCoordinator, entry_id: str) -> None:
         super().__init__(coordinator, entry_id, "delayed_order")
 
     @property

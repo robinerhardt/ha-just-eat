@@ -1,10 +1,10 @@
 <!-- ha-marketplace:exclude-start -->
 
-<p align="center"><img src="custom_components/lieferando/brand/icon.png" alt="Just Eat Takeaway icon" width="72"></p>
+<p align="center"><img src="custom_components/just_eat/brand/icon.png" alt="Just Eat Takeaway icon" width="72"></p>
 
 <!-- ha-marketplace:exclude-end -->
 
-# Just Eat / Lieferando for Home Assistant
+# Just Eat for Home Assistant
 
 [![Tests](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml)
 [![Home Assistant 2026.11+](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
@@ -13,7 +13,7 @@
 [![Release](https://img.shields.io/github/v/release/robinerhardt/ha-just-eat)](https://github.com/robinerhardt/ha-just-eat/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-Track your Just Eat Takeaway orders directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
+Track your Just Eat Takeaway orders, including Lieferando and Thuisbezorgd, directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
 
 - Native Home Assistant integration with English, German and Dutch entity names
 - Automatic token refresh and reauthentication when required
@@ -27,16 +27,14 @@ Track your Just Eat Takeaway orders directly in Home Assistant. See order status
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 
-1. Add this repository as a custom integration and install **Just Eat / Lieferando**.
+1. Add this repository as a custom integration and install **Just Eat**.
 2. Restart Home Assistant if prompted.
-3. Add the integration using the button below choose your country and enter your refresh token.
-
-[![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lieferando)
+3. Go to **Settings → Devices & services → Add integration**, select **Just Eat**, choose your country and enter your refresh token.
 
 <details>
 <summary>Manual installation</summary>
 
-Copy `custom_components/lieferando` to your Home Assistant `config/custom_components/` directory, restart Home Assistant and add the integration.
+Copy `custom_components/just_eat` to your Home Assistant `config/custom_components/` directory, restart Home Assistant and add the integration.
 
 </details>
 
@@ -52,7 +50,7 @@ Copy `custom_components/lieferando` to your Home Assistant `config/custom_compon
 
 The Austrian and Dutch OAuth discovery endpoints share the German issuer. Their actual token exchange and order response still need testing with local accounts. Other Just Eat markets are not yet supported. Help us test by [reporting feedback](https://github.com/robinerhardt/ha-just-eat/issues), without including personal data or credentials.
 
-The country selector is new in v0.2.0. Existing German installations keep their configuration and entities; the internal Home Assistant domain remains `lieferando`. Only one account can be configured at a time.
+Only one account can be configured at a time. The integration uses the Home Assistant domain `just_eat`.
 
 ## Authentication
 
@@ -88,4 +86,4 @@ For multiple active orders, restaurant, status and ETA refer to the order with t
 
 [Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
 
-The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Lieferando or Just Eat Takeaway. Brand images are derived from the [Lieferando press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remain the property of their respective owner; they are not licensed under the project's software license.
+The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. The shared house icon is derived from the [German brand press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) and remains the property of its respective owner; it is not licensed under the project's software license.

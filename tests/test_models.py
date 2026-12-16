@@ -7,8 +7,8 @@ import sys
 import unittest
 
 # Import without requiring Home Assistant on the development machine.
-path = Path(__file__).parents[1] / "custom_components" / "lieferando" / "models.py"
-spec = importlib.util.spec_from_file_location("lieferando_models", path)
+path = Path(__file__).parents[1] / "custom_components" / "just_eat" / "models.py"
+spec = importlib.util.spec_from_file_location("just_eat_models", path)
 models = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = models
 spec.loader.exec_module(models)
