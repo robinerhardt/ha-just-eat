@@ -1,5 +1,10 @@
 {
   "name": "Just Eat",
   "content_in_root": false,
-  "homeassistant": "2026.11.0"
+  "homeassistant": "2026.11.0",
+  "country": [
+    "DE",
+    "AT",
+    "NL"
+  ]
 }
