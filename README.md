@@ -54,8 +54,6 @@ Copy `custom_components/just_eat` to your Home Assistant `config/custom_componen
 
 The Austrian and Dutch OAuth discovery endpoints share the German issuer. Their actual token exchange and order response still need testing with local accounts. Other Just Eat markets are not yet supported. Help us test by [reporting feedback](https://github.com/robinerhardt/ha-just-eat/issues), without including personal data or credentials.
 
-Only one account can be configured at a time. The integration uses the Home Assistant domain `just_eat`.
-
 ## Authentication
 
 The German Lieferando website uses email-code authentication and CAPTCHA. Obtain a refresh token from a normal browser login on the website for your country.
