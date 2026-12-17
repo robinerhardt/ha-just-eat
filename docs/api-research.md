@@ -34,3 +34,7 @@ The following publicly available OpenID Connect discovery documents were inspect
 | United Kingdom | [Just Eat UK](https://auth.just-eat.co.uk/.well-known/openid-configuration) | `https://all-authorizeapi.just-eat.co.uk/identity` |
 
 All four advertise the refresh-token grant. Austria and the Netherlands advertise their own regional `/connect/token` endpoints and the same issuer as Germany. The integration uses an explicit allowlist for these three markets; the country-specific order paths `/at` and `/nl`, the shared API host and the browser client ID are hypotheses until tested with a local account. Synthetic tests verify routing, not provider compatibility. The UK uses a different issuer and is intentionally not exposed as a selectable market yet. No German account credentials were sent to other markets.
+
+## Provider terms
+
+The observed endpoints are part of an unofficial consumer service interface. They are not confirmed to be intended for third-party integrations. The Apache license of this repository does not grant access rights. Review the current regional terms linked in the README and obtain provider clarification if authorization is uncertain. Use only a normally authenticated account you are entitled to use, honor provider errors and rate limits, and do not circumvent access controls.

@@ -1,6 +1,6 @@
 <!-- ha-marketplace:exclude-start -->
 
-<p align="center"><img src="custom_components/just_eat/brand/logo.png" alt="Just Eat" width="300"></p>
+<p align="center"><img src="custom_components/just_eat/brand/logo.png" alt="Order tracking for Home Assistant" width="300"></p>
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -90,4 +90,19 @@ For multiple active orders, restaurant, status and ETA refer to the order with t
 
 [Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
 
-The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. Brand artwork is derived from the [Just Eat press kit](https://newsroom.justeattakeaway.com/en-GB/assets/227914/) and the [German brand press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/). It remains the property of its respective owner and is not licensed under the project's software license.
+## License and service terms
+
+The integration code and original neutral artwork are licensed under the [Apache License 2.0](LICENSE).
+See [attribution and license notices](custom_components/just_eat/NOTICE). This is
+an independent, unofficial integration, not affiliated with or endorsed by Just
+Eat Takeaway.com or Home Assistant. Service names identify the supported services;
+their trademarks remain with their respective owners.
+
+This integration uses an unofficial consumer API, not an authorized public API
+integration. The software license does not confer access rights to the service.
+Use only your own authorized account, review the applicable service terms
+([Germany](https://www.lieferando.de/terms-and-conditions),
+[Austria](https://www.lieferando.at/terms-and-conditions),
+[Netherlands](https://www.thuisbezorgd.nl/terms-and-conditions)),
+and stop using the integration if your access is disallowed. Provider permission
+for automated access has not been independently established.

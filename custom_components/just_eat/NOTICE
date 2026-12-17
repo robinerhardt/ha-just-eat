@@ -1,0 +1,24 @@
+Just Eat for Home Assistant
+Copyright (c) 2026 Robin Erhardt and contributors.
+
+The integration source and original project artwork are licensed under
+Apache License, Version 2.0; see LICENSE in this directory.
+
+Just Eat, Lieferando and Thuisbezorgd are names of third-party services and
+belong to their respective owners. These names are used to identify the
+services the integration interoperates with. This is an independent,
+unofficial integration and is not affiliated with or endorsed by them or
+Home Assistant.
+
+The original, neutral order-tracking icon and wordmark in brand/ are drawn
+from geometric primitives and do not incorporate Just Eat or Lieferando brand
+artwork. Earlier versions used press-kit logos. The provider asks for
+permission to use its logos:
+https://newsroom.justeattakeaway.com/en-WW/assets/233818/
+Do not reintroduce provider artwork without confirming applicable rights.
+
+This license does not grant authorization to access third-party services,
+use third-party trademarks or distribute third-party data. The integration
+uses an unofficial consumer-service interface; use only your own authorized
+account and comply with the applicable provider terms. Provider permission
+for this integration has not been independently established.
