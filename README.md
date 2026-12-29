@@ -16,9 +16,9 @@ Track your Just Eat, Lieferando and Thuisbezorgd orders in Home Assistant. Autom
 
 | Country | Website | Support |
 | --- | --- | --- |
-| 🇩🇪 Germany | [Lieferando](https://www.lieferando.de/) | Tested |
-| 🇦🇹 Austria | [Lieferando](https://www.lieferando.at/) | Experimental |
-| 🇳🇱 Netherlands | [Thuisbezorgd](https://www.thuisbezorgd.nl/) | Experimental |
+| 🇩🇪 Germany | [Lieferando](https://www.lieferando.de/) | Supported |
+| 🇦🇹 Austria | [Lieferando](https://www.lieferando.at/) | Beta |
+| 🇳🇱 Netherlands | [Thuisbezorgd](https://www.thuisbezorgd.nl/) | Beta |
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -48,10 +48,34 @@ Copy the `custom_components/just_eat` folder from the latest release to your Hom
 
 Connect once with a refresh token. No passwords, email codes or cookies in Home Assistant.
 
-1. Open your country's website (see the table above) in Chrome or Edge. Open DevTools (F12 on Windows/Linux or ⌥⌘I on Mac).
-2. Select **Network**, enable **Preserve log** and enter `connect/token` in the filter. Sign in normally, including any email code or CAPTCHA.
-3. Find the successful POST request to `/connect/token` (HTTP 200) on your country’s auth host (`auth.lieferando.de`, `auth.lieferando.at` or `auth.thuisbezorgd.nl`). Right-click the request and choose **Copy → Copy response**. Alternatively, copy just the `refresh_token` value from its Response tab.
-4. In the Just Eat integration setup, choose your country and paste the copied response into **Refresh token or JSON response**. Submit the form.
+1. Open your country's website and use your browser's developer tools to open **Network**. Keep the network log across navigations (see browser instructions below).
+2. Sign in normally. Look for the successful POST request to `/connect/token` (HTTP 200) and copy its response or the `refresh_token` value. The authentication host is `auth.lieferando.de`, `auth.lieferando.at` or `auth.thuisbezorgd.nl`, depending on your country.
+3. Choose your country in the Just Eat integration and paste the token or response into **Refresh token or JSON response**.
+
+<details>
+<summary>Chrome / Edge</summary>
+
+- Press F12 (Windows/Linux) or ⌥⌘I (Mac). Open **Network** and enable **Preserve log**.
+- Filter for `connect/token`. After login, right-click the successful request and select **Copy → Copy response**.
+
+</details>
+
+<details>
+<summary>Firefox</summary>
+
+- Press Ctrl+Shift+E (Windows/Linux) or ⌘⌥E (Mac). In the Network toolbar's settings menu, enable **Persist Logs**.
+- Filter for `connect/token`. After login, right-click the successful request and select **Copy → Copy Response**.
+
+</details>
+
+<details>
+<summary>Safari (Mac)</summary>
+
+- In **Safari → Settings → Advanced**, enable **Show features for web developers** if needed.
+- Press ⌥⌘I, open **Network** and enable **Preserve Log** in the filter menu. Filter for `connect/token`.
+- After login, select the successful request. In **Preview → Response** (or the JSON view), copy the `refresh_token` value.
+
+</details>
 
 Only the refresh token is extracted from the pasted response. Home Assistant renews the access token automatically, even after restarts, and asks you to reconnect if the refresh token expires.
 
@@ -77,7 +101,7 @@ Updates every 5 minutes when idle and every 30 seconds during an active order. I
 
 ## Support
 
-Unofficial and read-only. German account setup and order retrieval are verified; Austrian and Dutch accounts, live delivery updates and long-term token validity still need testing. Courier GPS and pagination are not supported.
+Germany is supported and confirmed working in Home Assistant with a real Lieferando account. Austria and the Netherlands are in beta; feedback from users in those countries is welcome. This integration is read-only and does not provide courier GPS tracking.
 
 [Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
 
