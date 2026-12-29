@@ -1,6 +1,7 @@
 """Test regional setup and reauthentication against synthetic OAuth responses."""
 
 import importlib
+import json
 from pathlib import Path
 import sys
 import types
@@ -95,3 +96,43 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         result = await flow.async_step_user({"country": "unknown", "refresh_token": "fake"})
         self.assertEqual(result["errors"].get("country"), "invalid_country")
         self.assertEqual(flow.hass.session.urls, [])
+
+    async def test_paste_token_response_extracts_only_refresh_token(self):
+        flow = self.make_flow(new_token())
+        pasted = json.dumps({"access_token": "pasted-access", "refresh_token": "fake-refresh",
+                             "id_token": "pasted-id", "expires_in": 3600}, indent=2)
+        result = await flow.async_step_user({"country": "de", "refresh_token": pasted})
+        self.assertEqual(flow.hass.session.requests, [("POST", "fake-refresh")])
+        self.assertEqual(result["data"]["refresh_token"], "new-refresh")
+        self.assertEqual(result["data"]["access_token"], "new-access")
+        self.assertNotIn("id_token", result["data"])
+        self.assertNotIn("pasted-access", str(result))
+
+    async def test_raw_token_with_outer_whitespace_is_still_supported(self):
+        flow = self.make_flow(new_token())
+        await flow.async_step_user({"country": "de", "refresh_token": "  fake-refresh \n"})
+        self.assertEqual(flow.hass.session.requests, [("POST", "fake-refresh")])
+
+    async def test_quoted_token_copied_from_response_is_supported(self):
+        flow = self.make_flow(new_token())
+        await flow.async_step_user({"country": "de", "refresh_token": '"fake-refresh"'})
+        self.assertEqual(flow.hass.session.requests, [("POST", "fake-refresh")])
+
+    async def test_reauth_accepts_token_response(self):
+        flow = self.make_flow(new_token())
+        flow.entry = types.SimpleNamespace(data={"country": "nl"})
+        await flow.async_step_reauth_confirm({"refresh_token": '{"refresh_token":"fake-refresh"}'})
+        self.assertEqual(flow.hass.session.requests, [("POST", "fake-refresh")])
+        self.assertEqual(flow.entry.data["refresh_token"], "new-refresh")
+        self.assertEqual(flow.entry.data["country"], "nl")
+
+    async def test_invalid_paste_is_rejected_without_network_request(self):
+        for pasted in ("", "{}", '{"access_token":"fake-access"}', '{"refresh_token":null}',
+                       '{"refresh_token":123}', '{"refresh_token":""}', '{"refresh_token":',
+                       '["fake-refresh"]', 'Cookie: session=fake; other=fake',
+                       '{"refresh_token":"fake token"}', 'a' * 65537):
+            with self.subTest(pasted=pasted[:80]):
+                flow = self.make_flow()
+                result = await flow.async_step_user({"country": "de", "refresh_token": pasted})
+                self.assertEqual(result["errors"].get("refresh_token"), "invalid_token_format")
+                self.assertEqual(flow.hass.session.requests, [])

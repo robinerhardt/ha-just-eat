@@ -3,17 +3,17 @@
     "step": {
       "user": {
         "title": "Account koppelen",
-        "description": "Kies het land waar je Just Eat Takeaway gebruikt en voer een refresh-token in van een normale aanmelding in je browser. Oostenrijk en Nederland zijn experimenteel. Raadpleeg de documentatie. Deel je token nooit met anderen.",
+        "description": "Kies je land. Meld je aan op de website, open het tabblad Netwerk van je browser en kopieer het succesvolle `/connect/token`-antwoord. Plak het refresh-token of het volledige JSON-antwoord hieronder. [Stappenplan](https://github.com/robinerhardt/ha-just-eat#connect-your-account). Deel nooit inloggegevens.",
         "data": {
           "country": "Land",
-          "refresh_token": "Refresh-token"
+          "refresh_token": "Refresh-token of JSON-antwoord"
         }
       },
       "reauth_confirm": {
         "title": "Account opnieuw koppelen",
-        "description": "Meld je opnieuw aan op {website} en vervang het verlopen refresh-token door een nieuw token.",
+        "description": "Meld je opnieuw aan op {website}. Kopieer een nieuw refresh-token of het succesvolle JSON-antwoord van `/connect/token` en plak het hieronder. [Handleiding](https://github.com/robinerhardt/ha-just-eat#connect-your-account).",
         "data": {
-          "refresh_token": "Refresh-token"
+          "refresh_token": "Refresh-token of JSON-antwoord"
         }
       }
     },
@@ -21,7 +21,8 @@
       "invalid_country": "Dit land wordt niet ondersteund.",
       "invalid_auth": "Het refresh-token is niet meer geldig. Meld je opnieuw aan op de website van het gekozen land.",
       "cannot_connect": "Kan geen verbinding maken met de aanbieder. Probeer het later opnieuw.",
-      "rate_limited": "Te veel verzoeken. Probeer het later opnieuw."
+      "rate_limited": "Te veel verzoeken. Probeer het later opnieuw.",
+      "invalid_token_format": "Plak een refresh-token of een JSON-antwoord met `refresh_token`, geen cookies of requestheaders."
     },
     "abort": {
       "already_configured": "Er is al een account ingesteld.",

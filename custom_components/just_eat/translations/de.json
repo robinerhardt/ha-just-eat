@@ -3,17 +3,17 @@
     "step": {
       "user": {
         "title": "Konto verbinden",
-        "description": "Wähle das Land, in dem du Just Eat Takeaway nutzt, und füge einen Refresh-Token aus der normalen Anmeldung auf der jeweiligen Website ein. Österreich und die Niederlande sind experimentell. Eine Anleitung findest du in der Integrationsdokumentation. Teile deinen Token niemals mit anderen.",
+        "description": "Wähle dein Land. Melde dich auf der jeweiligen Website an, öffne den Netzwerk-Tab deines Browsers und kopiere die erfolgreiche Antwort auf `/connect/token`. Füge den Refresh-Token oder die vollständige JSON-Antwort unten ein. [Schritt-für-Schritt-Anleitung](https://github.com/robinerhardt/ha-just-eat#connect-your-account). Teile Zugangsdaten niemals mit anderen.",
         "data": {
           "country": "Land",
-          "refresh_token": "Refresh-Token"
+          "refresh_token": "Refresh-Token oder JSON-Antwort"
         }
       },
       "reauth_confirm": {
         "title": "Konto erneut verbinden",
-        "description": "Melde dich erneut auf {website} an und ersetze den abgelaufenen Refresh-Token durch einen neuen.",
+        "description": "Melde dich erneut auf {website} an. Kopiere einen neuen Refresh-Token oder die erfolgreiche JSON-Antwort auf `/connect/token` und füge ihn bzw. sie unten ein. [Anleitung](https://github.com/robinerhardt/ha-just-eat#connect-your-account).",
         "data": {
-          "refresh_token": "Refresh-Token"
+          "refresh_token": "Refresh-Token oder JSON-Antwort"
         }
       }
     },
@@ -21,7 +21,8 @@
       "invalid_auth": "Der Refresh-Token ist ungültig. Melde dich erneut auf der Website des ausgewählten Landes an.",
       "cannot_connect": "Der Anbieter konnte nicht erreicht werden. Versuche es später erneut.",
       "rate_limited": "Der Anbieter hat die Anfrage begrenzt. Versuche es später erneut.",
-      "invalid_country": "Dieses Land wird nicht unterstützt."
+      "invalid_country": "Dieses Land wird nicht unterstützt.",
+      "invalid_token_format": "Füge einen Refresh-Token oder eine JSON-Antwort mit `refresh_token` ein, keine Cookies oder Anfrage-Header."
     },
     "abort": {
       "already_configured": "Ein Konto ist bereits eingerichtet.",

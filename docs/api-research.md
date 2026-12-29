@@ -19,7 +19,7 @@ The integration should read orders only. It must not place orders or modify the 
 - Browser client `consumer_web_je` uses authorization-code grant with S256 PKCE and scopes `openid profile mobile_scope offline_access`.
 - The email submission requires a real CAPTCHA token and CSRF header. The OTP step requires the normal authenticated browser session. The integration does not reproduce or bypass these steps.
 - The authorization code exchange at `https://auth.lieferando.de/connect/token` returned HTTP 200 with a bearer access token, a refresh token and `expires_in: 3600`.
-- Discovery advertises the refresh-token grant. The initial refresh-token exchange and subsequent order request were verified on a real German Home Assistant installation; long-term rotation and expiry still need live testing. The first release uses a user-supplied refresh token from a normal browser login and never asks for email, password, OTP or cookies.
+- Discovery advertises the refresh-token grant. The initial refresh-token exchange and subsequent order request were verified on a real German Home Assistant installation; long-term rotation and expiry still need live testing. The integration accepts a user-supplied refresh token from a normal browser login. Since v0.1.1 the user can also paste the token endpoint’s JSON response directly into the masked setup field; only its `refresh_token` is used for the exchange. It never asks for email, password, OTP or cookies.
 
 
 ## Regional discovery (2026-12-16)

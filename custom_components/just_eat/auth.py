@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from dataclasses import dataclass, field
 import time
 from typing import Any, TYPE_CHECKING
@@ -15,6 +16,31 @@ if TYPE_CHECKING:
 
 CLIENT_ID = "consumer_web_je"
 TOKEN_REFRESH_MARGIN = 120
+
+
+def parse_refresh_token(value: str) -> str:
+    """Accept a raw token or the JSON response explicitly pasted by the user.
+
+    Never persist or send the pasted response itself, which can contain other
+    credentials. Do not try to discover browser cookies or sessions.
+    """
+    if len(value) > 65536:
+        raise ValueError("Invalid refresh token input")
+    token = value.strip()
+    if token.startswith(("{", '"')):
+        try:
+            response = json.loads(token)
+        except (ValueError, RecursionError):
+            raise ValueError("Invalid token response") from None
+        token = response.get("refresh_token") if isinstance(response, dict) else response
+        if not isinstance(token, str):
+            raise ValueError("Missing refresh token")
+        token = token.strip()
+    if not token or any(
+        not 33 <= ord(char) <= 126 or char in '"{}[];' for char in token
+    ):
+        raise ValueError("Invalid refresh token input")
+    return token
 
 
 @dataclass(frozen=True, slots=True)

@@ -12,7 +12,7 @@ from homeassistant.helpers.selector import (
 import voluptuous as vol
 
 from .api import AuthenticationError, JustEatError, RateLimitedError
-from .auth import async_refresh_tokens
+from .auth import async_refresh_tokens, parse_refresh_token
 from .const import CONF_COUNTRY, CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, DOMAIN, MARKETS, NAME, get_market
 from .coordinator import token_entry_data
 
@@ -62,9 +62,10 @@ class JustEatConfigFlow(ConfigFlow, domain=DOMAIN):
             market = get_market(DEFAULT_COUNTRY)
 
         if user_input is not None and not errors:
-            token = user_input[CONF_REFRESH_TOKEN].strip()
-            if not token:
-                errors[CONF_REFRESH_TOKEN] = "invalid_auth"
+            try:
+                token = parse_refresh_token(user_input[CONF_REFRESH_TOKEN])
+            except ValueError:
+                errors[CONF_REFRESH_TOKEN] = "invalid_token_format"
             else:
                 try:
                     tokens = await async_refresh_tokens(

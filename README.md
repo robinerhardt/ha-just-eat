@@ -2,71 +2,66 @@
 
 <p align="center"><img src="custom_components/just_eat/brand/logo.png" alt="Just Eat" width="300"></p>
 
-<!-- ha-marketplace:exclude-end -->
-
 # Just Eat for Home Assistant
 
-[![Tests](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml)
-[![Home Assistant 2026.11+](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![Hassfest](https://github.com/robinerhardt/ha-just-eat/actions/workflows/hassfest.yaml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/hassfest.yaml)
-[![HACS](https://github.com/robinerhardt/ha-just-eat/actions/workflows/hacs.yaml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/hacs.yaml)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://hacs.xyz/)
 [![Release](https://img.shields.io/github/v/release/robinerhardt/ha-just-eat)](https://github.com/robinerhardt/ha-just-eat/releases/latest)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-
-Track your Just Eat Takeaway orders, including Lieferando and Thuisbezorgd, directly in Home Assistant. See order status, delivery estimates and delays, and use them in your automations.
-
-<!-- ha-marketplace:exclude-start -->
-
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
-[![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=just_eat)
+[![Tests](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
 <!-- ha-marketplace:exclude-end -->
 
-- Native Home Assistant integration with English, German and Dutch entity names
-- Automatic token refresh and reauthentication when required
-- Updates every 5 minutes when idle and every 30 seconds during an active order
-- No additional server or container required
+Track your Just Eat, Lieferando and Thuisbezorgd orders in Home Assistant. Automate notifications for order status, arrival and delays. No additional server required.
+
+## Supported countries
+
+| Country | Website | Support |
+| --- | --- | --- |
+| 🇩🇪 Germany | [Lieferando](https://www.lieferando.de/) | Tested |
+| 🇦🇹 Austria | [Lieferando](https://www.lieferando.at/) | Experimental |
+| 🇳🇱 Netherlands | [Thuisbezorgd](https://www.thuisbezorgd.nl/) | Experimental |
 
 <!-- ha-marketplace:exclude-start -->
 
 ## Installation
 
-1. Open the **Marketplace** button above, or add `robinerhardt/ha-just-eat` as an integration under **Settings → Marketplace → Custom repositories**.
-2. Install **Just Eat** and restart Home Assistant if prompted.
-3. Use **Set up integration** above, choose your country and enter your refresh token.
+Requires Home Assistant **2026.11.0 or newer**.
+
+Just Eat is available in the default HACS repository list. No custom repository is required.
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
+
+1. Open HACS or Marketplace using the buttons above, install **Just Eat** and restart Home Assistant if prompted.
+2. Add the integration under **Settings → Devices & services → Add integration → Just Eat**.
+
+[![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=just_eat)
 
 <details>
 <summary>Manual installation</summary>
 
-Copy `custom_components/just_eat` to your Home Assistant `config/custom_components/` directory, restart Home Assistant and add the integration.
+Copy the `custom_components/just_eat` folder from the latest release to your Home Assistant `config/custom_components/` directory, then restart Home Assistant and add the integration.
 
 </details>
 
 <!-- ha-marketplace:exclude-end -->
 
-## Countries
+## Connect your account
 
-| Country | Brand | Support |
-| --- | --- | --- |
-| 🇩🇪 Germany | [Lieferando](https://www.lieferando.de/) | Tested with a real account |
-| 🇦🇹 Austria | [Lieferando](https://www.lieferando.at/) | Experimental |
-| 🇳🇱 Netherlands | [Thuisbezorgd](https://www.thuisbezorgd.nl/) | Experimental |
+Connect once with a refresh token. No passwords, email codes or cookies in Home Assistant.
 
-The Austrian and Dutch OAuth discovery endpoints share the German issuer. Their actual token exchange and order response still need testing with local accounts. Other Just Eat markets are not yet supported. Help us test by [reporting feedback](https://github.com/robinerhardt/ha-just-eat/issues), without including personal data or credentials.
+1. Open your country's website (see the table above) in Chrome or Edge. Open DevTools (F12 on Windows/Linux or ⌥⌘I on Mac).
+2. Select **Network**, enable **Preserve log** and enter `connect/token` in the filter. Sign in normally, including any email code or CAPTCHA.
+3. Find the successful POST request to `/connect/token` (HTTP 200) on your country’s auth host (`auth.lieferando.de`, `auth.lieferando.at` or `auth.thuisbezorgd.nl`). Right-click the request and choose **Copy → Copy response**. Alternatively, copy just the `refresh_token` value from its Response tab.
+4. In the Just Eat integration setup, choose your country and paste the copied response into **Refresh token or JSON response**. Submit the form.
 
-## Authentication
+Only the refresh token is extracted from the pasted response. Home Assistant renews the access token automatically, even after restarts, and asks you to reconnect if the refresh token expires.
 
-The German Lieferando website uses email-code authentication and CAPTCHA. Obtain a refresh token from a normal browser login on the website for your country.
-
-1. Open your country's website from the table above in Chrome.
-2. Open DevTools → **Network**, enable **Preserve log** and sign in normally.
-3. Find the successful POST request to `/connect/token` on your country's authentication host (e.g. `auth.lieferando.de`, `auth.lieferando.at` or `auth.thuisbezorgd.nl`).
-4. In the **Response** tab, copy the `refresh_token` value directly into Home Assistant.
-
-Home Assistant automatically renews the access token and saves any rotated refresh token. You do not need to keep your browser open. Restarting Home Assistant or being offline for more than an hour does not normally require another login. If the provider revokes or expires the refresh token, Home Assistant will ask you to authenticate again.
+> [!TIP]
+> If you are already signed in and no token request appears, sign out and back in **before** copying the response. Do not sign out after copying it, as this may invalidate the token.
 
 > [!IMPORTANT]
-> Keep the refresh token private. Never share it in issues, screenshots, HAR files or chat. Home Assistant stores it in its configuration entries and backups. Signing out of the original browser session may invalidate it.
+> Paste credentials only into your own trusted Home Assistant instance. Never share them in issues, screenshots, HAR files or chat. Tokens are stored in Home Assistant configuration entries and backups. Clear your clipboard after setup.
 
 ## Entities
 
@@ -80,12 +75,12 @@ Home Assistant automatically renews the access token and saves any rotated refre
 | Minutes remaining | Minutes until estimated arrival |
 | Order delayed | Whether an active order is delayed |
 
-For multiple active orders, restaurant, status and ETA refer to the order with the earliest known ETA.
+Updates every 5 minutes when idle and every 30 seconds during an active order. If several orders are active, restaurant, status and ETA refer to the order with the earliest known ETA. English, German and Dutch entity names are included.
 
-## Status
+## Support
 
-**Requires Home Assistant 2026.11 or newer.** Experimental, unofficial and read-only. Setup and the initial order request have been verified on a real German Home Assistant installation; Austria and the Netherlands are experimental. Live delivery transitions and long-term refresh token validity still need testing. Courier GPS tracking and pagination are not implemented.
+Unofficial and read-only. German account setup and order retrieval are verified; Austrian and Dutch accounts, live delivery updates and long-term token validity still need testing. Courier GPS and pagination are not supported.
 
 [Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
 
-The integration's code is licensed under the [Apache License 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. Brand artwork is derived from the [Just Eat press kit](https://newsroom.justeattakeaway.com/en-GB/assets/227914/) and the [German brand press kit](https://newsroom.justeattakeaway.com/de-DE/assets/227955/). It remains the property of its respective owner and is not licensed under the project's software license.
+Licensed under [Apache 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. [Just Eat](https://newsroom.justeattakeaway.com/en-GB/assets/227914/) and [Lieferando](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) brand artwork remains the property of its respective owner and is not included in the software license.
