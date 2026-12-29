@@ -4,7 +4,6 @@
 
 # Just Eat for Home Assistant
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://hacs.xyz/)
 [![Release](https://img.shields.io/github/v/release/robinerhardt/ha-just-eat)](https://github.com/robinerhardt/ha-just-eat/releases/latest)
 [![Tests](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml/badge.svg)](https://github.com/robinerhardt/ha-just-eat/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
@@ -27,12 +26,11 @@ Track your Just Eat, Lieferando and Thuisbezorgd orders in Home Assistant. Autom
 
 Requires Home Assistant **2026.11.0 or newer**.
 
-Just Eat is available in the default HACS repository list. No custom repository is required.
+Just Eat is available directly in the Home Assistant Marketplace. No custom repository is required.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=robinerhardt&repository=ha-just-eat&category=integration)
 
-1. Open HACS or Marketplace using the buttons above, install **Just Eat** and restart Home Assistant if prompted.
+1. Open the Marketplace using the button above, install **Just Eat** and restart Home Assistant if prompted.
 2. Add the integration under **Settings → Devices & services → Add integration → Just Eat**.
 
 [![Set up integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=just_eat)
