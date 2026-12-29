@@ -97,6 +97,17 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["errors"].get("country"), "invalid_country")
         self.assertEqual(flow.hass.session.urls, [])
 
+    async def test_setup_and_reauth_show_the_token_guide_link(self):
+        flow = self.make_flow()
+        guide_url = "https://github.com/robinerhardt/ha-just-eat#connect-your-account"
+        setup = await flow.async_step_user()
+        self.assertEqual(setup["description_placeholders"]["guide_url"], guide_url)
+        flow.entry = types.SimpleNamespace(data={"country": "nl"})
+        reauth = await flow.async_step_reauth_confirm()
+        self.assertEqual(reauth["description_placeholders"], {
+            "guide_url": guide_url, "website": "https://www.thuisbezorgd.nl",
+        })
+
     async def test_paste_token_response_extracts_only_refresh_token(self):
         flow = self.make_flow(new_token())
         pasted = json.dumps({"access_token": "pasted-access", "refresh_token": "fake-refresh",

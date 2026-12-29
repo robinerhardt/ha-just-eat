@@ -16,6 +16,8 @@ from .auth import async_refresh_tokens, parse_refresh_token
 from .const import CONF_COUNTRY, CONF_REFRESH_TOKEN, DEFAULT_COUNTRY, DOMAIN, MARKETS, NAME, get_market
 from .coordinator import token_entry_data
 
+GUIDE_URL = "https://github.com/robinerhardt/ha-just-eat#connect-your-account"
+
 def _token_schema(country: str, *, reauth: bool) -> vol.Schema:
     schema = {}
     if not reauth:
@@ -83,9 +85,13 @@ class JustEatConfigFlow(ConfigFlow, domain=DOMAIN):
                         return self.async_update_reload_and_abort(self._get_reauth_entry(), data_updates=data)
                     return self.async_create_entry(title=NAME, data=data)
 
+        placeholders = {"guide_url": GUIDE_URL}
+        if reauth:
+            placeholders["website"] = market.origin
+
         return self.async_show_form(
             step_id=step_id,
             data_schema=_token_schema(market.country, reauth=reauth),
             errors=errors,
-            description_placeholders={"website": market.origin} if reauth else None,
+            description_placeholders=placeholders,
         )

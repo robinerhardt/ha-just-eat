@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Konto verbinden",
-        "description": "Wähle dein Land. Melde dich auf der jeweiligen Website an, öffne den Netzwerk-Tab deines Browsers und kopiere die erfolgreiche Antwort auf `/connect/token`. Füge den Refresh-Token oder die vollständige JSON-Antwort unten ein. [Schritt-für-Schritt-Anleitung](https://github.com/robinerhardt/ha-just-eat#connect-your-account). Teile Zugangsdaten niemals mit anderen.",
+        "description": "Wähle dein Land. Melde dich auf der jeweiligen Website an, öffne den Netzwerk-Tab deines Browsers und kopiere die erfolgreiche Antwort auf `/connect/token`. Füge den Refresh-Token oder die vollständige JSON-Antwort unten ein. [Schritt-für-Schritt-Anleitung]({guide_url}). Teile Zugangsdaten niemals mit anderen.",
         "data": {
           "country": "Land",
           "refresh_token": "Refresh-Token oder JSON-Antwort"
@@ -11,7 +11,7 @@
       },
       "reauth_confirm": {
         "title": "Konto erneut verbinden",
-        "description": "Melde dich erneut auf {website} an. Kopiere einen neuen Refresh-Token oder die erfolgreiche JSON-Antwort auf `/connect/token` und füge ihn bzw. sie unten ein. [Anleitung](https://github.com/robinerhardt/ha-just-eat#connect-your-account).",
+        "description": "Melde dich erneut auf {website} an. Kopiere einen neuen Refresh-Token oder die erfolgreiche JSON-Antwort auf `/connect/token` und füge ihn bzw. sie unten ein. [Anleitung]({guide_url}).",
         "data": {
           "refresh_token": "Refresh-Token oder JSON-Antwort"
         }

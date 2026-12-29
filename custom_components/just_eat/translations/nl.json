@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Account koppelen",
-        "description": "Kies je land. Meld je aan op de website, open het tabblad Netwerk van je browser en kopieer het succesvolle `/connect/token`-antwoord. Plak het refresh-token of het volledige JSON-antwoord hieronder. [Stappenplan](https://github.com/robinerhardt/ha-just-eat#connect-your-account). Deel nooit inloggegevens.",
+        "description": "Kies je land. Meld je aan op de website, open het tabblad Netwerk van je browser en kopieer het succesvolle `/connect/token`-antwoord. Plak het refresh-token of het volledige JSON-antwoord hieronder. [Stappenplan]({guide_url}). Deel nooit inloggegevens.",
         "data": {
           "country": "Land",
           "refresh_token": "Refresh-token of JSON-antwoord"
@@ -11,7 +11,7 @@
       },
       "reauth_confirm": {
         "title": "Account opnieuw koppelen",
-        "description": "Meld je opnieuw aan op {website}. Kopieer een nieuw refresh-token of het succesvolle JSON-antwoord van `/connect/token` en plak het hieronder. [Handleiding](https://github.com/robinerhardt/ha-just-eat#connect-your-account).",
+        "description": "Meld je opnieuw aan op {website}. Kopieer een nieuw refresh-token of het succesvolle JSON-antwoord van `/connect/token` en plak het hieronder. [Handleiding]({guide_url}).",
         "data": {
           "refresh_token": "Refresh-token of JSON-antwoord"
         }

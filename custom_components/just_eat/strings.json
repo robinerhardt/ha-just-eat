@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect your account",
-        "description": "Select your country. Sign in normally on its website, open your browser’s Network tab and copy the successful `/connect/token` response. Paste the refresh token or the full JSON response below. [Step-by-step guide](https://github.com/robinerhardt/ha-just-eat#connect-your-account). Never share credentials.",
+        "description": "Select your country. Sign in normally on its website, open your browser’s Network tab and copy the successful `/connect/token` response. Paste the refresh token or the full JSON response below. [Step-by-step guide]({guide_url}). Never share credentials.",
         "data": {
           "country": "Country",
           "refresh_token": "Refresh token or JSON response"
@@ -11,7 +11,7 @@
       },
       "reauth_confirm": {
         "title": "Reconnect your account",
-        "description": "Sign in again at {website}. Copy a new refresh token or the successful `/connect/token` JSON response and paste it below. [Guide](https://github.com/robinerhardt/ha-just-eat#connect-your-account).",
+        "description": "Sign in again at {website}. Copy a new refresh token or the successful `/connect/token` JSON response and paste it below. [Guide]({guide_url}).",
         "data": {
           "refresh_token": "Refresh token or JSON response"
         }
