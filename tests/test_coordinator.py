@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from test_api import Response
+from test_models import order
 
 
 class ConfigEntryAuthFailed(Exception):
@@ -197,6 +198,51 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot.active_orders, ())
         self.assertEqual(entry.data["refresh_token"], "new-refresh")
         self.assertEqual(instance.update_interval, timedelta(minutes=5))
+
+    async def test_polling_speeds_up_during_active_orders_and_slows_when_idle(self):
+        entry = expired_entry()
+        entry.data["expires_at"] = time.time() + 3600
+        session = ScriptedSession(
+            Response(200, {"orders": [order()]}), Response(200, {"orders": []}),
+        )
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
+        self.assertEqual(len((await instance._async_update_data()).active_orders), 1)
+        self.assertEqual(instance.update_interval, timedelta(seconds=30))
+        self.assertEqual((await instance._async_update_data()).active_orders, ())
+        self.assertEqual(instance.update_interval, timedelta(minutes=5))
+
+    async def test_rate_limit_blocks_early_requests_and_recovers(self):
+        entry = expired_entry()
+        entry.data["expires_at"] = time.time() + 3600
+        session = ScriptedSession(
+            Response(429, {}, {"Retry-After": "120"}), Response(200, {"orders": [order()]}),
+        )
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
+        clock = [100.0]
+        with patch.object(coordinator, "time", types.SimpleNamespace(monotonic=lambda: clock[0])):
+            with self.assertRaises(UpdateFailed):
+                await instance._async_update_data()
+            self.assertEqual(instance.update_interval, timedelta(seconds=120))
+            clock[0] = 219.0
+            with self.assertRaises(UpdateFailed):
+                await instance._async_update_data()
+            self.assertEqual(len(session.requests), 1)
+            clock[0] = 220.0
+            self.assertEqual(len((await instance._async_update_data()).active_orders), 1)
+            self.assertEqual(instance.update_interval, timedelta(seconds=30))
+
+    async def test_refresh_rotation_survives_failed_order_request(self):
+        entry = expired_entry()
+        session = ScriptedSession(new_token(), Response(503, {}), Response(200, {"orders": []}))
+        instance = coordinator.JustEatCoordinator(self.hass, entry, session)
+        with self.assertRaises(UpdateFailed):
+            await instance._async_update_data()
+        self.assertEqual(entry.data["refresh_token"], "new-refresh")
+        self.assertEqual(entry.data["access_token"], "new-access")
+        await instance._async_update_data()
+        self.assertEqual(session.requests, [
+            ("POST", "old-refresh"), ("GET", "Bearer new-access"), ("GET", "Bearer new-access"),
+        ])
 
 
 if __name__ == "__main__":

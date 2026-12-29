@@ -37,6 +37,9 @@
       "restaurant": {
         "name": "Restaurant"
       },
+      "placed_at": {
+        "name": "Besteld op"
+      },
       "arrival": {
         "name": "Verwachte aankomst"
       },

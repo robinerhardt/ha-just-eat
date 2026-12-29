@@ -93,16 +93,19 @@ Only the refresh token is extracted from the pasted response. Home Assistant ren
 | Active orders | Number of active orders |
 | Order status | Current provider status or `idle` |
 | Restaurant | Restaurant of the active order |
+| Order placed | Time the active order was placed |
 | Estimated arrival | Expected delivery time |
 | Minutes remaining | Minutes until estimated arrival |
 | Order delayed | Whether an active order is delayed |
 
-Updates every 5 minutes when idle and every 30 seconds during an active order. If several orders are active, restaurant, status and ETA refer to the order with the earliest known ETA. English, German and Dutch entity names are included.
+Updates every 5 minutes when idle and every 30 seconds during an active order. If several orders are active, the restaurant, status, order time and ETA refer to the order with the earliest known ETA. English, German and Dutch entity names are included.
 
 ## Support
 
 Germany is supported and confirmed working in Home Assistant with a real Lieferando account. Austria and the Netherlands are in beta; feedback from users in those countries is welcome. This integration is read-only and does not provide courier GPS tracking.
 
-[Report an issue](https://github.com/robinerhardt/ha-just-eat/issues) · [API research](docs/api-research.md)
+If something goes wrong, download diagnostics from the integration menu in Home Assistant and attach them to your issue. The integration exports only technical metadata, not tokens or personal order details.
+
+[Report an issue](https://github.com/robinerhardt/ha-just-eat/issues/new/choose) · [API research](docs/api-research.md)
 
 Licensed under [Apache 2.0](LICENSE). Not affiliated with Just Eat Takeaway.com. [Just Eat](https://newsroom.justeattakeaway.com/en-GB/assets/227914/) and [Lieferando](https://newsroom.justeattakeaway.com/de-DE/assets/227955/) brand artwork remains the property of its respective owner and is not included in the software license.

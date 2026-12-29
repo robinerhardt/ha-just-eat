@@ -89,7 +89,8 @@ class OrderSnapshot:
         for item in source["orders"]:
             if not isinstance(item, dict):
                 raise InvalidOrderResponse("Order must be an object")
-            order = Order.from_api(item)
-            if order.active:
-                orders.append(order)
+            # Historical orders are irrelevant, even if other fields are missing.
+            if _mapping(item.get("status")).get("isActive") is False:
+                continue
+            orders.append(Order.from_api(item))
         return cls(tuple(orders))

@@ -36,6 +36,17 @@ class OrderSnapshotTests(unittest.TestCase):
         self.assertEqual(snapshot.active_orders, ())
         self.assertIsNone(snapshot.primary_order)
 
+    def test_incomplete_inactive_history_does_not_break_active_orders(self):
+        snapshot = OrderSnapshot.from_api({"orders": [
+            {"status": {"isActive": False}}, order("active"),
+        ]})
+        self.assertEqual(len(snapshot.active_orders), 1)
+        self.assertEqual(snapshot.primary_order.id, "active")
+
+    def test_missing_activity_flag_is_not_silently_ignored(self):
+        with self.assertRaises(InvalidOrderResponse):
+            OrderSnapshot.from_api({"orders": [{"id": "example"}]})
+
     def test_active_order(self):
         result = OrderSnapshot.from_api({"orders": [order()]}).primary_order
         self.assertEqual(result.status, "Accepted")

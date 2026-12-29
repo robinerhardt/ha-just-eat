@@ -1,4 +1,4 @@
-"""Delivery status, ETA and active order count sensors."""
+"""Delivery status, order time, ETA and active order count sensors."""
 
 from __future__ import annotations
 
@@ -39,10 +39,29 @@ def _minutes(snapshot: OrderSnapshot) -> int | None:
 
 SENSORS = (
     JustEatSensorDescription(key="status", icon="mdi:package-variant-closed", value=_status),
-    JustEatSensorDescription(key="restaurant", icon="mdi:silverware-fork-knife", value=lambda data: data.primary_order.restaurant if data.primary_order else None),
+    JustEatSensorDescription(
+        key="restaurant",
+        icon="mdi:silverware-fork-knife",
+        value=lambda data: data.primary_order.restaurant if data.primary_order else None,
+    ),
+    JustEatSensorDescription(
+        key="placed_at",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=lambda data: data.primary_order.placed_at if data.primary_order else None,
+    ),
     JustEatSensorDescription(key="arrival", device_class=SensorDeviceClass.TIMESTAMP, value=_eta),
-    JustEatSensorDescription(key="minutes_remaining", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES, value=_minutes),
-    JustEatSensorDescription(key="active_order_count", icon="mdi:counter", state_class=SensorStateClass.MEASUREMENT, value=lambda data: len(data.active_orders)),
+    JustEatSensorDescription(
+        key="minutes_remaining",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value=_minutes,
+    ),
+    JustEatSensorDescription(
+        key="active_order_count",
+        icon="mdi:counter",
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda data: len(data.active_orders),
+    ),
 )
 
 

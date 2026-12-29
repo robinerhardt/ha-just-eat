@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a problem with Just Eat for Home Assistant.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never include tokens, cookies, account details, order identifiers or HAR files in your report.
+  - type: input
+    id: home_assistant_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: integration_version
+    attributes:
+      label: Just Eat integration version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: country
+    attributes:
+      label: Country
+      options:
+        - Germany
+        - Austria
+        - Netherlands
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain what you expected, what happened instead and how to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: Attach the JSON file from the integration menu in Home Assistant if available. Review it before sharing and do not attach raw API responses or credentials.
